@@ -1,0 +1,47 @@
+site_name: TaxBins
+site_description: Install TaxBins, prepare metagenomic assemblies and read alignments, and recover genome bins.
+site_url: https://fuyucheng514-tech.github.io/taxbins-docs/
+repo_name: fuyucheng514-tech/taxbins-docs
+repo_url: https://github.com/fuyucheng514-tech/taxbins-docs
+edit_uri: ""
+strict: true
+use_directory_urls: true
+theme:
+  name: readthedocs
+  locale: en
+  highlightjs: false
+  collapse_navigation: true
+  navigation_depth: 3
+  titles_only: false
+  prev_next_buttons_location: bottom
+  sticky_navigation: true
+  include_homepage_in_sidebar: true
+plugins:
+  - search:
+      lang: en
+markdown_extensions:
+  - tables
+  - fenced_code
+  - attr_list
+  - toc:
+      permalink: true
+extra_css:
+  - assets/guide.css
+extra_javascript:
+  - assets/copy.js
+nav:
+  - Overview: index.md
+  - Getting started:
+      - Installation: install.md
+      - Run the example: quickstart.md
+  - User guide:
+      - Prepare inputs: inputs.md
+      - Single-sample binning: single-sample.md
+      - Multi-sample binning: multi-sample.md
+      - Pooled co-assembly: co-assembly.md
+      - Reference databases: databases.md
+  - Reference:
+      - Outputs and verification: outputs.md
+      - Command reference: commands.md
+      - Troubleshooting: troubleshooting.md
+  - 中文入门: zh.md

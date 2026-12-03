@@ -1,0 +1,98 @@
+:root {
+  --tb-ink: #1b3235;
+  --tb-teal: #106454;
+  --tb-rule: #d3e1dd;
+  --tb-paper: #fff;
+}
+
+body, .wy-body-for-nav, .wy-nav-content-wrap {
+  background: #f3f6f5;
+  color: var(--tb-ink);
+}
+
+body, .rst-content, .wy-menu-vertical, .wy-side-nav-search {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.wy-nav-side, .wy-side-scroll { background: #15383a; }
+.wy-side-nav-search, .wy-nav-top { background: #10584e; }
+.wy-side-nav-search { padding: 1.1rem .95rem 1rem; }
+.wy-side-nav-search > a { font-size: 1.13rem; }
+.wy-side-nav-search input[type=text] {
+  border: 1px solid #a5c8bd;
+  border-radius: .3rem;
+  padding: .48rem .7rem;
+  font-size: .92rem;
+}
+.wy-menu-vertical header, .wy-menu-vertical p.caption {
+  color: #b3dfd1;
+  font-size: .76rem;
+  font-weight: 650;
+  letter-spacing: .04em;
+}
+.wy-menu-vertical a { color: #e1efeb; }
+.wy-menu-vertical a:hover { background: #225051; color: #fff; }
+.wy-menu-vertical li.current, .wy-menu-vertical li.toctree-l2.current > a { background: #e9f1ed; }
+.wy-menu-vertical li.current a { color: #223d39; border-color: #cdded7; }
+.wy-menu-vertical li.current a:hover { background: #d5e5de; }
+.wy-menu-vertical li.toctree-l1.current > a { background: #f6faf8; border-color: var(--tb-rule); }
+.wy-nav-content {
+  max-width: 1110px;
+  min-height: 100vh;
+  padding: 1.9rem clamp(1.9rem, 4.8vw, 4.8rem) 2.5rem;
+  background: var(--tb-paper);
+}
+.wy-breadcrumbs { font-size: .91rem; }
+.wy-breadcrumbs li { overflow-wrap: anywhere; }
+.rst-content h1, .rst-content h2, .rst-content h3 {
+  color: var(--tb-ink);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.rst-content h1 { font-size: clamp(2rem, 4.1vw, 3rem); letter-spacing: -.04em; }
+.rst-content h2 { font-size: 1.43rem; margin-top: 2.15rem; }
+.rst-content h3 { font-size: 1.1rem; margin-top: 1.55rem; }
+.rst-content p, .rst-content li { line-height: 1.65; }
+.rst-content a { color: var(--tb-teal); text-underline-offset: .16em; }
+.rst-content p a:hover, .rst-content td a:hover { text-decoration: underline; }
+.rst-content a.tb-primary, .rst-content a.tb-secondary, .rst-content a.tb-textlink {
+  display: inline-block; margin: .2rem .28rem .2rem 0;
+  padding: .48rem .85rem; border-radius: .3rem; font-weight: 600; line-height: 1.45;
+}
+.rst-content a.tb-primary { background: var(--tb-teal); border: 1px solid var(--tb-teal); color: white; }
+.rst-content a.tb-secondary { background: #f3f8f5; border: 1px solid #a5c9b9; color: #175248; }
+.rst-content a.tb-textlink { padding-inline: .4rem; }
+.rst-content table.docutils { width: 100%; border-color: var(--tb-rule); font-size: .94rem; }
+.rst-content table.docutils th, .rst-content table.docutils td {
+  white-space: normal; vertical-align: top; border-color: var(--tb-rule);
+  line-height: 1.5; padding: .62rem .75rem;
+}
+.rst-content table.docutils thead { color: #24483f; background: #e8f2ed; }
+.rst-content table.docutils tbody tr:nth-child(2n-1) td { background: #f7faf8; }
+.rst-content code { color: #12483f; background: #f0f5f2; border-color: #d6e1dc; }
+.rst-content pre {
+  padding: 1.05rem 1rem; margin: 0 0 1.4rem; overflow: auto;
+  color: #203b36; background: #f3f7f4; border: 1px solid var(--tb-rule);
+  border-left: 3px solid #478b72; border-radius: .3rem;
+}
+.rst-content pre code {
+  padding: 0; font: .9rem/1.65 "Cascadia Mono", Consolas, monospace;
+  color: inherit; border: 0; background: transparent; white-space: pre;
+}
+.tb-code { position: relative; }
+.tb-code pre { padding-right: 4.5rem; }
+.tb-copy {
+  position: absolute; right: .45rem; top: .42rem; padding: .25rem .45rem;
+  border: 1px solid #c5d6ce; border-radius: .24rem; background: #fff; color: #244d41;
+  font: .76rem/1.25 Inter, "Segoe UI", Arial, sans-serif; cursor: pointer;
+}
+.tb-copy:hover, .tb-copy:focus-visible { border-color: var(--tb-teal); background: #eaf2ed; }
+:focus-visible { outline: 2px solid #b26a15; outline-offset: 2px; }
+
+@media (max-width: 768px) {
+  .wy-nav-content { min-height: 0; padding: 1.35rem 1.15rem 2rem; }
+  .rst-content h1 { font-size: 2rem; }
+  .rst-content table.docutils th, .rst-content table.docutils td { padding: .43rem; }
+  .wy-table-responsive { overflow-x: auto; }
+}
