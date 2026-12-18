@@ -16,10 +16,12 @@ Use `./taxbins bin -i contigs.fa -b reads.bam -o bins`. Add `--sample siteA` to 
 
 ## Multiple assemblies
 
+Use a fresh file name for each sheet. The examples refuse to overwrite existing files.
+
 Use the following command to write `samples.tsv` with tab separators. Replace the example paths with your file names. Each sample has one assembly. The FASTAs belong to individual samples, while each BAM uses the **combined** mapping reference. Prefix contigs before mapping, for example `siteA__ctg1` and `siteB__ctg1`.
 
 ```bash
-printf 'sample\tfasta\tbam\nsiteA\tsiteA.fa\tA.bam\nsiteB\tsiteB.fa\tB.bam\n' > samples.tsv
+(set -C; [[ ! -e samples.tsv && ! -L samples.tsv ]] && printf 'sample\tfasta\tbam\nsiteA\tsiteA.fa\tA.bam\nsiteB\tsiteB.fa\tB.bam\n' > samples.tsv)
 ```
 
 Use `./taxbins validate --mode multi --samples samples.tsv --check-bam`. The optional Linux check reads BAM headers with the bundled samtools, checks declared coordinate order, compares ordered reference dictionaries and tests end markers. It checks eligible contig names and lengths. It does not rescan all alignments or rebuild indexes.
@@ -29,12 +31,14 @@ Use `./taxbins validate --mode multi --samples samples.tsv --check-bam`. The opt
 One row describes one BAM. Repeat the sample ID with the same FASTA path and a distinct channel for each additional library. Without a `channel` column the channel name is `SR`. Use `--mode coassembly --samples pool.tsv` with the following sheet.
 
 ```bash
-printf 'sample\tfasta\tbam\tchannel\npool\tpooled.fa\tA.bam\tsiteA\npool\tpooled.fa\tB.bam\tsiteB\n' > pool.tsv
+(set -C; [[ ! -e pool.tsv && ! -L pool.tsv ]] && printf 'sample\tfasta\tbam\tchannel\npool\tpooled.fa\tA.bam\tsiteA\npool\tpooled.fa\tB.bam\tsiteB\n' > pool.tsv)
 ```
 
 In TSV and JSON, the first appearance of each sample sets its order. Within a sample, the row or key order sets its channel order. Use UTF-8 text. Specify only one of `-i`, `--samples` and `--manifest`. Use `-b` and `--sample` only with `-i`.
 
 ## JSON for existing workflows
+
+**Coverage channel order.** The order of samples and of keys within each JSON `bams` object determines channel order in v1.0.0-r3. Some JSON tools sort keys on export. Keep the original manifest or use TSV rows to specify the order explicitly. Check `inputs.json` in the run directory before comparing analyses. The receipt records hashes and may display keys in a different order.
 
 Save a file such as `samples.json` next to the FASTA and BAM, or supply absolute paths. Use unique contig identifiers. Sample and channel names must match `[A-Za-z0-9][A-Za-z0-9_.-]{0,119}`, with no trailing underscore and no double underscores. Keep the portion of each contig ID after the owner prefix unique within that assembly. The double underscore separates a sample name from a contig identifier.
 

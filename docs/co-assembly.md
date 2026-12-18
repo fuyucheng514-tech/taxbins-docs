@@ -7,7 +7,7 @@ Use this workflow when reads from several libraries have already been assembled 
 Choose a new output directory. Install the [reference database](databases.md) first or specify `--db DIR` on the binning command.
 
 ```bash
-./taxbins validate --mode coassembly --check-bam -i pooled.fa -b A.bam B.bam
+./taxbins validate --mode coassembly --check-bam -i pooled.fa -b A.bam B.bam &&
 ./taxbins bin --mode coassembly -i pooled.fa -b A.bam B.bam -o pooled -t 8
 ```
 

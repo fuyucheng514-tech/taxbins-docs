@@ -7,7 +7,7 @@ Start with the command that failed. A completed run has `"status": "complete"` i
 Sign in with an account that has read access to the private software repository. Access to these documentation pages is independent of access to the software.
 
 ```bash
-gh auth status
+gh auth status &&
 gh release view v1.0.0-r3 -R fuyucheng514-tech/TaxBins
 ```
 
@@ -42,7 +42,7 @@ Each owner assembly needs at least 17 contigs of 2,000 bp or longer. This permit
 Inspect the last messages and the recorded status in the output directory. Change `bins` to the directory you used.
 
 ```bash
-tail -n 30 bins/taxbins.log
+tail -n 30 bins/taxbins.log &&
 cat bins/receipt.json
 ```
 

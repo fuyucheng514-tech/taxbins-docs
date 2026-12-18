@@ -3,9 +3,9 @@
 Run from a TaxBins **v1.0.0-r3** installation. Examples use `./taxbins`. If the installation directory is on your PATH, you can use `taxbins` from any directory.
 
 ```bash
-./taxbins --version
-./taxbins --help
-./taxbins bin --help
+./taxbins --version &&
+./taxbins --help &&
+./taxbins bin --help &&
 ./taxbins db --help
 ```
 
@@ -36,7 +36,7 @@ Use only one of `-i`, `--samples` and `--manifest`. Add `--db DIR` if you use a 
 A previous JSON manifest works with the current `bin` command. The `run` command keeps its human-readable completion message. The new `bin` command writes TSV to standard output. These examples use separate output directories.
 
 ```bash
-./taxbins run --manifest samples.json --mode single --out previous --threads 4
+./taxbins run --manifest samples.json --mode single --out previous --threads 4 &&
 ./taxbins bin --manifest samples.json --mode single -o current -t 4
 ```
 

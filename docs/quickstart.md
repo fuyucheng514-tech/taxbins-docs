@@ -7,8 +7,8 @@ Everything in this example runs locally with the **demo** or **complete** archiv
 ## 1. Make the example
 
 ```bash
-bash setup.sh --demo
-./taxbins --version
+bash setup.sh --demo &&
+./taxbins --version &&
 ./taxbins demo tutorial
 ```
 
@@ -17,7 +17,7 @@ The demo creates an artificial assembly, an indexed BAM and a three-genome index
 ## 2. Run the file-based command on those inputs
 
 ```bash
-./taxbins validate --check-bam -i tutorial/input/assembly.fa -b tutorial/input/reads.bam
+./taxbins validate --check-bam -i tutorial/input/assembly.fa -b tutorial/input/reads.bam &&
 ./taxbins bin -i tutorial/input/assembly.fa -b tutorial/input/reads.bam \
   --sample demo --db tutorial/demo-index -o result -t 4
 ```
@@ -30,9 +30,11 @@ The demo creates an artificial assembly, an indexed BAM and a three-genome index
 
 ## 3. Verify the result
 
+If the comparison fails, stop and inspect both assignments. The summary and directory listing run only after a match.
+
 ```bash
-cmp tutorial/refined/demo/demo.membership.tsv result/refined/demo/demo.membership.tsv
-cat result/summary.tsv
+cmp tutorial/refined/demo/demo.membership.tsv result/refined/demo/demo.membership.tsv &&
+cat result/summary.tsv &&
 ls result/refined/demo/bins/
 ```
 

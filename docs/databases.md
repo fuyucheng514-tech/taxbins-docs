@@ -13,7 +13,7 @@ python3 tools/get-taxbins.py complete --assets-only
 To use the default location in either installation, run the following commands from `TaxBins/`.
 
 ```bash
-bash setup.sh --study
+bash setup.sh --study &&
 ./taxbins db verify
 ```
 
@@ -24,8 +24,8 @@ The 78 compressed parts total **15.67 GB**. Setup checks their SHA-256 digests, 
 With the complete assets present, run `bash setup.sh --demo` to install only the runtime. Choose a new directory on the larger volume. Use that same directory for installation, verification and analysis.
 
 ```bash
-./taxbins db install --db /data/taxbins/r232
-./taxbins db verify --db /data/taxbins/r232
+./taxbins db install --db /data/taxbins/r232 &&
+./taxbins db verify --db /data/taxbins/r232 &&
 ./taxbins bin -i contigs.fa -b reads.bam -o siteA --db /data/taxbins/r232 -t 8
 ```
 
@@ -33,14 +33,14 @@ For the default location, omit `--db`. `db verify` checks the exact frozen R232 
 
 ## Build an index from your own genomes
 
-For a new build, install rustc with Rust 2021 support and a system linker. The frozen-index installer does not compile Rust. Supply one nucleotide FASTA per reference species. Each accession and species label must be unique. Create `references.tsv` with actual tabs. This example writes the header and two reference rows. The builder accepts plain and gzip-compressed FASTAs and resolves paths relative to the manifest.
+For a new build, install rustc with Rust 2021 support and a system linker. The frozen-index installer does not compile Rust. Supply one nucleotide FASTA per reference species. Each accession and species label must be unique. Create a new `references.tsv` with actual tabs. The example stops if the path is already in use. This example writes the header and two reference rows. The builder accepts plain and gzip-compressed FASTAs and resolves paths relative to the manifest.
 
 ```bash
-printf 'accession\tspecies\tpath\nref_001\tReference species A\trefs/a.fna.gz\nref_002\tReference species B\trefs/b.fna\n' > references.tsv
+(set -C; [[ ! -e references.tsv && ! -L references.tsv ]] && printf 'accession\tspecies\tpath\nref_001\tReference species A\trefs/a.fna.gz\nref_002\tReference species B\trefs/b.fna\n' > references.tsv)
 ```
 
 ```bash
-./taxbins db build -i references.tsv -o reference-index -t 8
+./taxbins db build -i references.tsv -o reference-index -t 8 &&
 ./taxbins bin -i contigs.fa -b reads.bam -o custom-run --db reference-index -t 8
 ```
 

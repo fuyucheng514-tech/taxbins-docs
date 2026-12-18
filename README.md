@@ -11,7 +11,7 @@ The [TaxBins user guide](https://fuyucheng514-tech.github.io/taxbins-docs/) cove
 Edit the Markdown under `docs/` and update `mkdocs.yml` when adding a page. To preview locally, run the following in a Python virtual environment.
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -r requirements.txt &&
 python -m mkdocs serve
 ```
 

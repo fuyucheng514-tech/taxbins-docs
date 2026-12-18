@@ -25,11 +25,11 @@ bins/
 | `reference.json` | Local configuration created when `--db` is supplied. |
 | `initial/` | Input FASTAs used for refinement and intermediate assignments. |
 
-`bin` writes the summary to stdout and progress to stderr. Use `-q` to keep just the summary on screen. Redirect stdout to a file **outside** the new output directory. `run` retains its earlier human-readable completion message.
+`bin` writes the summary to stdout and progress to stderr. Use `-q` to keep just the summary on screen. The following example uses `bins/` throughout. Start with a new directory. If you already completed this example, skip to the verification step. `run` retains its earlier human-readable completion message.
 
 ```bash
-./taxbins bin -i contigs.fa -b reads.bam -o batch-output -t 8 -q > batch.tsv
-cmp batch.tsv batch-output/summary.tsv
+./taxbins bin -i contigs.fa -b reads.bam -o bins -t 8 -q &&
+cat bins/summary.tsv
 ```
 
 Zero exit status indicates success. Invalid syntax usually exits 2. A failed input or runtime check exits nonzero. A failed run may leave partial outputs. Keep the log, correct the cause and choose a fresh directory.

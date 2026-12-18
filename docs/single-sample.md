@@ -7,7 +7,7 @@ Use one assembly with alignments from the same sample. Start in the installed di
 The default sample label is `sample`. Use `--sample` when you want your own label in file names and bin IDs. The short and long options below have the same meaning.
 
 ```bash
-./taxbins validate --check-bam -i contigs.fa -b reads.bam
+./taxbins validate --check-bam -i contigs.fa -b reads.bam &&
 ./taxbins bin -i contigs.fa -b reads.bam -o bins -t 8
 ```
 
