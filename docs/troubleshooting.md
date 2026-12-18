@@ -1,40 +1,49 @@
 # Troubleshooting
 
-## The software or database release returns 404
+Start with the command that failed. A completed run has `"status": "complete"` in `receipt.json`. After an error, keep the failed directory and choose a fresh output path for the retry.
 
-The guide is public, but release assets require read access to the software repository. Check the active GitHub login on the downloading machine. If access is missing, the repository owner must grant permission.
+## GitHub reports 404 or cannot find a release
+
+Sign in with an account that has read access to the private software repository. Access to these documentation pages is independent of access to the software.
 
 ```bash
 gh auth status
-gh repo view fuyucheng514-tech/TaxBins
+gh release view v1.0.0-r3 -R fuyucheng514-tech/TaxBins
 ```
 
-Use distribution tag `v1.0.0-r1` for the checkout, `v1.0.0` for the two runtime parts, and `gtdb-r232-index-v1` for the reference parts. [Installation](install.md) · [Reference downloads](databases.md)
+If the account lacks access, ask the repository owner for read permission. Do not include tokens or confidential paths in an issue report.
 
 ## A download stopped or a checksum failed
 
-Run `bash tools/fetch-study-index.sh` again. The installer reuses complete, verified parts. On an offline machine, obtain a new copy of the named failing part before retrying `--parts-dir`. Compare the installed database with its manifest using `--verify-only`.
+Repeat the same download command in its original directory. The helper verifies existing files before reusing them. On a checksum mismatch, keep the suspect file separately and obtain a fresh copy of that part. Use an ordinary local filesystem with hard-link support. Allow space for the ZIP and cache. [Installation options](install.md)
 
-## The installer reports a CPU or glibc mismatch
+## Runtime or reference missing
 
-Check `uname -sm` and `getconf GNU_LIBC_VERSION` on the machine that will run TaxBins. The distributed CPU binaries require Linux x86-64-v3 and glibc 2.38 or newer. The install check examines the host before unpacking the runtime.
+Run `bash setup.sh --demo` from a demo or complete extraction. For a clone, download the required assets first. Once the runtime is installed, check it with `./taxbins doctor`. Use `./taxbins db verify` for the frozen index. Supply `--db DIR` on every run using a [custom reference](databases.md).
 
-## The example works but M4 cannot find my reference
+## BAM error or unexpected number of assemblies
 
-The example uses its own small index. Install the released index for your own metagenomes, or pass `--config` to M4 for a custom index. If you moved an index, generate a new configuration pointing at its current location. [Alternate index location](databases.md#put-the-index-on-a-different-disk)
+```bash
+./taxbins validate --check-bam -i contigs.fa -b reads.bam
+```
 
-## FASTA and BAM references do not match
+- Keep a BAI or CSI beside each coordinate-sorted BAM.
+- Match the reference names, lengths and order across BAMs.
+- Use `--mode coassembly` with at least two BAMs mapped to the pooled FASTA. Use `--mode single` for multiple channels of the same sample.
+- For `--mode multi`, use original per-sample FASTAs and align every library to the [same prefixed reference](multi-sample.md#prepare-a-common-mapping-reference).
+- Resolve TSV and JSON paths relative to the file containing them. Resolve direct file arguments relative to your working directory.
 
-Check contig names and lengths against the reference used to align the reads. In multi-sample runs with independent assemblies, map all libraries to the same combined FASTA with identifiers of the form `sample__contig`. Keep the ordering of reference sequences identical across the BAM headers. [Input conventions](inputs.md) · [Multi-sample preparation](multi-sample.md)
+## Too few eligible contigs
 
-## A small assembly fails during preparation or refinement
+Each owner assembly needs at least 17 contigs of 2,000 bp or longer. This permits 16 neighbours per retained contig. The size rule applies before binning. Every nonempty assigned bin is exported.
 
-M4 retains contigs of at least 2,000 bp. If no contig meets that limit, check that the correct assembly FASTA was supplied. If M4R reports `selected index k out of range`, check the retained contig count for that sample. The 16-neighbour step needs at least 17 retained contigs to have 16 distinct neighbours per contig. Use the [bundled example](quickstart.md) to check the installation independently.
+## A run stopped after creating outputs
 
-## I see assignments but no FASTA bins
+Inspect the last messages and the recorded status in the output directory. Change `bins` to the directory you used.
 
-Supply `--write-bins` to `taxbins m4r` and inspect `<out>/<name>/bins/`. To repeat the run, use a fresh output location. The [output guide](outputs.md) shows how to compare the exported FASTAs with the membership table.
+```bash
+tail -n 30 bins/taxbins.log
+cat bins/receipt.json
+```
 
-## Where can I ask a usage question?
-
-Use the [documentation issue tracker](https://github.com/fuyucheng514-tech/taxbins-docs/issues) for questions about this guide. Issues are public. When reporting an error, include the software version and error message with a minimal artificial example.
+For a support request, include the software version, command and relevant error after removing local identifiers. [Check the expected files](outputs.md)

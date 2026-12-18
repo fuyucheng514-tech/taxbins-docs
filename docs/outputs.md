@@ -1,30 +1,58 @@
 # Outputs and verification
 
-For a refinement run with `--out siteA-refined --name siteA`, open `siteA-refined/siteA/`.
+Start with `summary.tsv` in the directory named by `-o`. This example uses `./taxbins bin -i contigs.fa -b reads.bam -o bins -t 8`. The default sample name is `sample`.
 
-| Output | What it contains |
-|---|---|
-| `siteA.membership.tsv` | Final contig-to-bin assignments, with the header `contig` and `bin` |
-| `bins/*.fa` | One nucleotide FASTA per nonempty assigned bin when `--write-bins` is supplied |
-| `siteA.binning` | Assignments in the CAMI/AMBER binning format |
-| `run.json` | Run settings, input contig count, bin counts, export count and stage timings |
-
-Contig identifiers in the membership table match the per-sample FASTA written by M4. The sample prefix helps distinguish contigs with the same original name across assemblies.
-
-## Check the final partition
-
-From the software checkout, run the checker on the per-sample M4 FASTA, the **final** membership table, and the directory of exported bins. The paths below correspond to the single-sample workflow. [Single-sample binning](single-sample.md)
-
-```bash
-python3 tools/verify_bins.py --fasta siteA-m4/inputs/siteA/contigs.fa \
-  --membership siteA-refined/siteA/siteA.membership.tsv \
-  --bins siteA-refined/siteA/bins
+```text
+bins/
+├── summary.tsv
+├── receipt.json
+├── inputs.json
+├── taxbins.log
+├── initial/
+└── refined/sample/
+    ├── bins/
+    ├── sample.membership.tsv
+    ├── sample.binning
+    └── run.json
 ```
 
-The check compares the bin name, contig identifier and nucleotide sequence of each export with the corresponding assignment and input. To also require that every input identifier occurs in the final membership table, add `--require-all`.
+| File | Use |
+|---|---|
+| `summary.tsv` | One row per assembly with sample ID, retained contigs, bin count, FASTA directory and membership file. Paths start at the output root. |
+| `receipt.json` | Confirm `"status": "complete"` and verified outputs. Record the version, mode, input and reference hashes and settings. |
+| `inputs.json` | Normalized input manifest. Local absolute paths are recorded here and in some logs. Keep the run directory private. |
+| `taxbins.log` | Combined stage logs. On failure inspect the tail and the failed step in the receipt. |
+| `reference.json` | Local configuration created when `--db` is supplied. |
+| `initial/` | Input FASTAs used for refinement and intermediate assignments. |
 
-## Locate intermediate assignments
+`bin` writes the summary to stdout and progress to stderr. Use `-q` to keep just the summary on screen. Redirect stdout to a file **outside** the new output directory. `run` retains its earlier human-readable completion message.
 
-`PREPARED_ONLY.json` in the M4 output identifies the prepared directories. Each sample's prepared directory contains `native/membership.tsv` with the initial M4 assignments. Use the membership file in the M4R output when analysing the final bins.
+```bash
+./taxbins bin -i contigs.fa -b reads.bam -o batch-output -t 8 -q > batch.tsv
+cmp batch.tsv batch-output/summary.tsv
+```
 
-The 2,000 bp threshold applies to input contigs. FASTA export retains all nonempty assigned bins. Genome completeness and contamination require a separate downstream quality assessment.
+Zero exit status indicates success. Invalid syntax usually exits 2. A failed input or runtime check exits nonzero. A failed run may leave partial outputs. Keep the log, correct the cause and choose a fresh directory.
+
+## Files from refinement
+
+| File within `<out>/refined/<name>/` | Contents |
+|---|---|
+| `<name>.membership.tsv` | Final contig identifier and assigned bin, one row per retained contig. |
+| `bins/*.fa` | Nucleotide sequences for each assigned bin in the standard workflow. |
+| `<name>.binning` | Assignments in the CAMI/AMBER binning format. |
+| `run.json` | Run settings, number of contigs, initial and final bin counts, export count and stage times. |
+
+## Verify the exported sequences
+
+The `bin` workflow checks each FASTA against the final partition and the retained input sequences. To repeat the check on the single-sample run above, use the exact input FASTA prepared for refinement.
+
+```bash
+python3 tools/verify_bins.py --fasta bins/initial/inputs/sample/contigs.fa \
+  --membership bins/refined/sample/sample.membership.tsv \
+  --bins bins/refined/sample/bins --require-all
+```
+
+`--require-all` checks that every retained contig is present in the membership table. Every nonempty assigned bin is exported. Run any completeness and contamination assessment separately.
+
+[Resolve an error](troubleshooting.md) · [Command reference](commands.md)

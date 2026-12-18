@@ -2,9 +2,30 @@
 
 Use this workflow when reads from several libraries have already been assembled together into **one** FASTA. Keep the abundance information from each library by mapping it separately to the pooled assembly.
 
-## Write the manifest
+## Bin the pooled assembly
 
-In `pooled.json`, make one sample entry for the shared assembly. Give each library its own BAM channel. Coordinate-sort and index the BAMs. This manifest has two library channels.
+Choose a new output directory. Install the [reference database](databases.md) first or specify `--db DIR` on the binning command.
+
+```bash
+./taxbins validate --mode coassembly --check-bam -i pooled.fa -b A.bam B.bam
+./taxbins bin --mode coassembly -i pooled.fa -b A.bam B.bam -o pooled -t 8
+```
+
+Each BAM must be coordinate-sorted and indexed, with the same reference dictionary and order. Supply at least two BAMs. Their order defines the coverage channels. Use `--sample` to replace the default name `pool`.
+
+The result is a **single** collection in `pooled/refined/pool/bins/` with one membership table. If each sample has its own assembly, choose [multi-sample binning](multi-sample.md).
+
+## Name each library
+
+Use the [four-column sample sheet](inputs.md#named-channels-in-one-assembly) to assign readable channel names.
+
+```bash
+./taxbins bin --mode coassembly --samples pool.tsv -o pool-from-sheet -t 8
+```
+
+## Existing JSON workflows
+
+Save the following as `pooled.json`. The example uses a single pooled FASTA and two library channels.
 
 ```json
 {
@@ -18,22 +39,6 @@ In `pooled.json`, make one sample entry for the shared assembly. Give each libra
 }
 ```
 
-## Use the multi-sample preparation mode
-
-The M4 option for the pooled workflow is `--mode multi`. The single assembly entry named `pool` determines the output grouping. Run the commands from the software checkout after installing the database. [Reference databases](databases.md)
-
 ```bash
-TB="$PWD/software/TaxBins-1.0.0/bin/taxbins"
-"$TB" m4 --manifest pooled.json --mode multi --threads 32 \
-  --out pooled-m4 --stop-after-prepared
-
-"$TB" m4r --prep pooled-m4/prepared/pool \
-  --fasta pooled-m4/inputs/pool/contigs.fa --name pool \
-  --out pooled-refined --threads 8 --write-bins
-
-python3 tools/verify_bins.py --fasta pooled-m4/inputs/pool/contigs.fa \
-  --membership pooled-refined/pool/pool.membership.tsv \
-  --bins pooled-refined/pool/bins
+./taxbins bin --mode coassembly --manifest pooled.json -o pool-from-json -t 8
 ```
-
-The final membership table and the single set of bin FASTAs are under `pooled-refined/pool/`. For separately assembled samples, use the [multi-sample workflow](multi-sample.md).

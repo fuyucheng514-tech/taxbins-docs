@@ -1,10 +1,36 @@
 # Single-sample binning
 
-Use this workflow for an independently assembled metagenome. The BAM is aligned to that assembly. You will get one set of bins for the sample.
+Use one assembly with alignments from the same sample. Start in the installed directory with a [reference database](databases.md). The FASTA and coordinate-sorted BAM must describe the same contigs. Keep the BAM index next to the BAM.
 
-## Prepare the files
+## Check the inputs and run
 
-Place `assemblies/siteA.fa` and `alignments/siteA.sorted.bam` in your project and keep its BAM index beside it. Save the JSON below in `samples.json`.
+The default sample label is `sample`. Use `--sample` when you want your own label in file names and bin IDs. The short and long options below have the same meaning.
+
+```bash
+./taxbins validate --check-bam -i contigs.fa -b reads.bam
+./taxbins bin -i contigs.fa -b reads.bam -o bins -t 8
+```
+
+```bash
+./taxbins bin --fasta contigs.fa --bam reads.bam --outdir sample-run --threads 8
+```
+
+## Multiple channels from one sample
+
+For one sample sequenced with two technologies, keep the BAMs as separate channels aligned to that one assembly.
+
+```bash
+./taxbins bin --mode single --sample siteA -i siteA.fa \
+  -b siteA.sr.bam siteA.lr.bam -o hybrid -t 8
+```
+
+## Read the output
+
+For the first command, see `bins/summary.tsv` and `bins/refined/sample/bins/`. The hybrid example uses the label `siteA` and outputs to `hybrid/refined/siteA/bins/`. [Verify assignments and exports](outputs.md)
+
+## Existing JSON workflows
+
+This alternative uses paths relative to `samples.json`. Save the following manifest in the project directory.
 
 ```json
 {
@@ -15,29 +41,6 @@ Place `assemblies/siteA.fa` and `alignments/siteA.sorted.bam` in your project an
 }
 ```
 
-## Run M4 and M4R
-
-These commands assume the software checkout is your working directory, `samples.json` is there, and the [released index](databases.md) is installed at its default location. Choose fresh output directories. For a custom index, add `--config /path/to/runtime_config.json` to M4.
-
 ```bash
-TB="$PWD/software/TaxBins-1.0.0/bin/taxbins"
-
-"$TB" m4 --manifest samples.json --mode single --threads 16 \
-  --out siteA-m4 --stop-after-prepared
-
-"$TB" m4r --prep siteA-m4/prepared/siteA \
-  --fasta siteA-m4/inputs/siteA/contigs.fa --name siteA \
-  --out siteA-refined --threads 8 --write-bins
+./taxbins bin --manifest samples.json --mode single -o siteA-results -t 8
 ```
-
-## Check the bins
-
-Use the FASTA produced by M4 for the sample. It uses the same identifiers as the final membership table.
-
-```bash
-python3 tools/verify_bins.py --fasta siteA-m4/inputs/siteA/contigs.fa \
-  --membership siteA-refined/siteA/siteA.membership.tsv \
-  --bins siteA-refined/siteA/bins
-```
-
-The final genome FASTAs are under `siteA-refined/siteA/bins/`. [Output files](outputs.md)

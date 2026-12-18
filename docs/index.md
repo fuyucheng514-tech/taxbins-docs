@@ -1,27 +1,33 @@
-# Metagenomic binning with TaxBins
+<p class="tb-version">User guide &nbsp; / &nbsp; v1.0.0-r3</p>
 
-TaxBins groups assembled metagenomic contigs into genome bins. Give it a contig FASTA and reads aligned to the assembly in BAM format. It writes a contig-to-bin table and a FASTA file for each nonempty assigned bin.
+# TaxBins
 
-[Install TaxBins](install.md){: .tb-primary } [Run the example](quickstart.md){: .tb-secondary } [中文入门](zh.md){: .tb-textlink }
+Recover genome bins from assembled contigs and mapped reads. Supply a FASTA and one or more indexed BAMs. TaxBins writes a membership table and a FASTA file for each nonempty bin.
+
+[Install TaxBins](install.md){: .tb-primary } [Run the example](quickstart.md){: .tb-secondary } [中文教程](zh.md){: .tb-textlink }
+
+## Bin a sample
+
+With the [reference index](databases.md) installed, run from the `TaxBins/` directory. Use a new output path.
+
+```bash
+./taxbins bin -i contigs.fa -b reads.bam -o bins -t 8
+```
+
+Find the FASTAs in `bins/refined/sample/bins/`. Open `bins/summary.tsv` for the bin count and the location of the membership table. [Read the results](outputs.md)
 
 ## Choose a workflow
 
-| What you have | How to run TaxBins | What you get |
+| Assembly design | Input | Output |
 |---|---|---|
-| One assembly and reads aligned to it | [Single-sample binning](single-sample.md) | Bins for that assembly |
-| Several independently assembled samples and coverage across libraries | [Multi-sample binning](multi-sample.md) | A separate set of bins for each assembly |
-| One assembly made by pooling samples, with one alignment per library | [Pooled co-assembly](co-assembly.md) | One set of bins for the pooled assembly |
+| [Single sample](single-sample.md) | One FASTA and one or more BAMs from that sample | One set of bins |
+| [Multiple assemblies](multi-sample.md) | One FASTA per sample, BAMs mapped to a combined reference | One set per sample |
+| [Pooled co-assembly](co-assembly.md) | One pooled FASTA, one BAM per library | One shared set |
 
-## Your first run
+For multiple BAMs, choose the mode explicitly. [Prepare FASTA, BAM and sample sheets](inputs.md) · [Look up flags](commands.md)
 
-The small example includes artificial contigs, alignments and a matching reference index. It lets you test the software before downloading the full database. Run the example from an installed TaxBins checkout.
+## Try it before installing the full index
 
-```bash
-bash tools/run-example.sh
-```
+The **466 MB demo** includes a CPU runtime and a synthetic example. The [quick start](quickstart.md) checks that both the demo and an explicit file-based command assign the same 36 contigs to 3 bins.
 
-The final check should report `Verified 36 assigned contigs in 3 bins`. For your own assemblies, install the prebuilt GTDB R232 index or build one from your reference genomes. [Run and inspect the example](quickstart.md) · [Get or build an index](databases.md)
-
-## Access the software
-
-This guide documents **TaxBins 1.0.0**, distribution **v1.0.0-r1**, for Linux x86-64-v3. The software, CPU runtime and prebuilt index require a GitHub account with read access to the software repository. The documentation is open to everyone. [Software release](https://github.com/fuyucheng514-tech/TaxBins/releases/tag/v1.0.0-r1) · [Installation requirements](install.md)
+[Software downloads](https://github.com/fuyucheng514-tech/TaxBins/releases/tag/v1.0.0-r3) require repository read access. Once the appropriate archive is on your Linux machine, installation and binning work offline. [Troubleshooting](troubleshooting.md)

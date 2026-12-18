@@ -96,3 +96,21 @@ body, .rst-content, .wy-menu-vertical, .wy-side-nav-search {
   .rst-content table.docutils th, .rst-content table.docutils td { padding: .43rem; }
   .wy-table-responsive { overflow-x: auto; }
 }
+
+.rst-content .tb-version {
+  margin: 0 0 .7rem;
+  color: #16634f;
+  font-size: .82rem;
+  font-weight: 650;
+  letter-spacing: .045em;
+}
+.rst-content .tb-version + h1 { margin-top: 0; }
+.rst-content td code, .rst-content p code { overflow-wrap: anywhere; white-space: normal; }
+.tb-code:focus-within pre { border-left-color: #10584e; }
+.rst-content a.tb-primary:hover { background: #0b4a3c; color: #fff; }
+.rst-content a.tb-secondary:hover { background: #e0efe8; }
+@media (max-width: 768px) {
+  .rst-content pre code { font-size: .835rem; }
+  .rst-content table.docutils { font-size: .87rem; }
+  .rst-content a.tb-primary, .rst-content a.tb-secondary { padding: .42rem .65rem; }
+}
