@@ -1,6 +1,6 @@
 # TaxBins documentation
 
-**TaxBins v1.0.0-r3** · [Single-sample](docs/single-sample.md) · [Multi-sample](docs/multi-sample.md) · [Co-assembly](docs/co-assembly.md) · [Commands](docs/commands.md)
+**TaxBins 1.0.1** · [Single-sample](docs/single-sample.md) · [Multi-sample](docs/multi-sample.md) · [Co-assembly](docs/co-assembly.md) · [Commands](docs/commands.md)
 
 The [TaxBins user guide](https://fuyucheng514-tech.github.io/taxbins-docs/) covers installation, input preparation, reference databases, binning and output verification. The guide is public. Downloads require read access to the [TaxBins software repository](https://github.com/fuyucheng514-tech/TaxBins).
 

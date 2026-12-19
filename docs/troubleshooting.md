@@ -20,32 +20,31 @@ On the computer downloading the files, open a terminal and check which account t
 
 ```bash
 gh auth status &&
-gh release view v1.0.0-r3 -R fuyucheng514-tech/TaxBins
+gh release view v1.0.1 -R fuyucheng514-tech/TaxBins
 ```
 
-You should see the signed-in account and release v1.0.0-r3. If you can only open the public guide, ask the repository owner for read access or for the [ZIP and checksum file](install.md#verify-and-install-the-complete-zip).
+You should see the signed-in account and release v1.0.1. If you can only open the public guide, ask the repository owner for read access or for the [offline ZIP](install.md#verify-and-install-the-complete-zip).
 
 ## A download stopped or a checksum failed
 
-**The connection dropped during the full download.** If `get-taxbins.py` and `SHA256SUMS.txt` are already in the download folder, run the following there. The helper checks and reuses completed files in `.taxbins-cache/`.
+**If the connection dropped**, open the original download folder containing `TaxBins-1.0.1.pyz` and `SHA256SUMS.txt`. The downloader checks and reuses completed files in `.taxbins-cache/`.
 
 ```bash
-grep -Fx 'aeba311644ab88a103439c2c963bd90de732f2de18ff995ec271d00c4489fc08  get-taxbins.py' SHA256SUMS.txt | sha256sum -c - &&
-python3 -I get-taxbins.py complete &&
-grep -Fx '2ca4866f06062d92ceb7a4cebee4aadf0d2a18592bfb35f8a34b5abde86d8943  TaxBins-1.0.0-r3-complete.zip' SHA256SUMS.txt | sha256sum -c -
+grep -Fx '8be63cab7fdccaaf9f98c37621cc2a9bd6539a29275e67cf339be9c6e9f1a7bb  TaxBins-1.0.1.pyz' SHA256SUMS.txt | sha256sum -c - &&
+python3 -I TaxBins-1.0.1.pyz
 ```
 
-When you see `TaxBins-1.0.0-r3-complete.zip: OK`, [unpack the ZIP](install.md#verify-and-install-the-complete-zip). If either download file is missing, start [A1](install.md#complete-offline-zip) in an empty directory.
+When you see `Verified` and the ZIP path, [continue with A2](install.md#verify-and-install-the-complete-zip). If either download file is missing, start [A1](install.md#complete-offline-zip) in an empty directory.
 
-**A file failed verification.** For a part named in `Incorrect SHA-256`, move that file out of the cache and resume the download. For a ZIP or helper that failed its checksum, download a fresh copy and the matching `SHA256SUMS.txt` from the same release.
+**If a checksum failed**, move the named file out of the download folder or cache. For a cached part or final ZIP, use the command above to rebuild it. For an incomplete download tool, start A1 again.
 
 ## Runtime or reference missing
 
-From `TaxBins/`, use `./taxbins doctor` to check the CPU tools.
+Open `TaxBins/` and run `./taxbins doctor` to check the CPU tools.
 
-- If the runtime is missing, run `bash setup.sh --demo` in the unpacked demo or complete package. Look for `Ready.`
-- If the full GTDB index is missing, [restore it from the complete package](databases.md#restore-the-frozen-gtdb-r232-index). The demo ZIP contains a small index for the example.
-- If the index is elsewhere, add `--db` and the [index directory](databases.md#place-the-index-on-another-disk) to `./taxbins bin`.
+- For an unpacked offline ZIP, [install the bundled runtime and reference](install.md#install-index). If you only want the example, run `bash setup.sh --demo`.
+- For a Git clone, [download the missing files](install.md#git-checkout).
+- If you installed an index on another disk, add `--db` and the [index directory](databases.md#place-the-index-on-another-disk) to `./taxbins bin`.
 
 ## BAM error or unexpected number of assemblies
 

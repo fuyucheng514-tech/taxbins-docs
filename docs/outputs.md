@@ -23,11 +23,10 @@ Expect one row per assembly. The first three columns show the sample ID, retaine
 
 ### Optional quiet run
 
-If you have not run the sample yet, use `-q` to hide progress messages. Replace the input paths and choose a new output directory. This example shows the saved summary when the run finishes.
+If you have not run the sample yet, use `-q` to hide progress messages. Replace the input paths and choose a new output directory. The summary also goes to `bins/summary.tsv`.
 
 ```bash
-./taxbins bin -i S01.fa -b S01.bam --sample S01 -o bins -t 8 -q > /dev/null &&
-cat bins/summary.tsv
+./taxbins bin -i S01.fa -b S01.bam --sample S01 -o bins -t 8 -q
 ```
 
 Look for the `S01` row. Stage details are in `bins/taxbins.log`.

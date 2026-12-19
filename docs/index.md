@@ -1,4 +1,4 @@
-<p class="tb-version">User guide &nbsp; / &nbsp; v1.0.0-r3</p>
+<p class="tb-version">User guide &nbsp; / &nbsp; v1.0.1</p>
 
 # TaxBins
 
@@ -8,7 +8,7 @@ TaxBins groups metagenomic contigs into genome bins using taxonomic matches, rea
 
 ## Bin your own sample
 
-**First time on this server?** [Check the server and install the complete package](install.md#host-requirements). If you received the complete ZIP, go from the server check to [unpacking it](install.md#verify-and-install-the-complete-zip).
+**First time on this server?** [Check the server and install the offline package](install.md#host-requirements). If you received `TaxBins-1.0.1.zip`, go from the server check to [unpacking it](install.md#verify-and-install-the-complete-zip).
 
 With the GTDB R232 index installed, open `TaxBins/`. Replace `S01.fa` and `S01.bam` with your file paths and `S01` with your sample ID. You can use absolute paths to keep the data where they are.
 
@@ -44,6 +44,6 @@ If each sample has a BAM mapped only to its own assembly, run single-sample binn
 
 ## Try it before installing the full index
 
-The [466 MB demo](install.md#demo-zip) includes everything needed to [produce three bins from 36 synthetic contigs](quickstart.md). For your own data, use the complete package or a [custom index](databases.md#build-an-index-from-your-own-genomes).
+With the [runtime-only installation](install.md#demo-zip), you can [produce three bins from 36 synthetic contigs](quickstart.md). For your own data, use the offline package or a [custom index](databases.md#build-an-index-from-your-own-genomes).
 
-[GitHub downloads](https://github.com/fuyucheng514-tech/TaxBins/releases/tag/v1.0.0-r3) require read access to the private repository. With the ZIP and checksum file, you can [install offline](install.md) without a GitHub account on the server.
+[GitHub downloads](https://github.com/fuyucheng514-tech/TaxBins/releases/tag/v1.0.1) require read access to the private repository. With `TaxBins-1.0.1.zip`, you can [install offline](install.md) without a GitHub account on the server.

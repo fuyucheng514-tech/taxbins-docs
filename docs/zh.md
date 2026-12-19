@@ -1,4 +1,4 @@
-<p class="tb-version">中文使用手册 &nbsp; / &nbsp; v1.0.0-r3</p>
+<p class="tb-version">中文使用手册 &nbsp; / &nbsp; v1.0.1</p>
 
 # TaxBins 中文入门
 
@@ -29,18 +29,18 @@ TaxBins 根据分类信息、测序覆盖度和序列组成，把宏基因组组
 
 ## 1. 第一次安装 {#install-zh}
 
-第一次用这台服务器，先做下面的环境检查。**检查通过后，按自己的情况选一条路线。**
+先在分析服务器上做一次[环境检查](#host-zh)，再按手里的文件选一条路线。
 
-| 我现在有什么？ | 检查后从哪里开始？ |
+| 我现在有什么？ | 从哪里开始？ |
 |---|---|
-| 已收到完整版 ZIP 和 `SHA256SUMS.txt` | [A2 解压](#extract-zh) → [A3 安装](#db-zh) → [跑自己的样本](#modes-zh) |
-| 想跑自己的样本，还没有安装包 | [A1 下载完整版](#full-zh)，再做 A2、A3 |
-| 只想看软件能不能跑 | [B 下载演示版](#demo-zip-zh) → [跑演示数据](#demo-zh) |
-| 想用 Git 管理源码 | [C 从 Git 安装](#git-zh) |
+| 已经收到 `TaxBins-1.0.1.zip` | **[A2 解压](#extract-zh) → [A3 安装](#db-zh) → [跑自己的样本](#modes-zh)**，全程可以离线。 |
+| 有 GitHub 仓库权限，想跑自己的样本 | 从 [A1 下载安装包](#full-zh) 开始，接着做 A2、A3。 |
+| 有 GitHub 仓库权限，只想试跑 | 选 [B 轻量试跑](#demo-zip-zh)，预留 5 GB 空间。 |
+| 已经用 Git 下载了源码 | 选 [C 安装参考库](#git-zh)。 |
 
-### 检查这台服务器能不能运行 TaxBins {#host-zh}
+### 检查服务器 {#host-zh}
 
-登录准备跑分箱的 Linux 服务器，在任意目录打开 Bash 终端，复制下面整段命令，粘贴到终端并按回车。这一步检查 CPU 是否支持 x86-64-v3、Python 是否达到 3.9、glibc 是否达到 2.38，以及常用工具是否装齐。它不会安装软件。
+登录准备跑分箱的 Linux 服务器，在任意目录打开 Bash 终端，把下面整段命令粘贴进去并按回车。这一步检查 CPU 是否支持 x86-64-v3、Python 是否达到 3.9、glibc 是否达到 2.38，以及常用工具是否装齐。它不会安装软件。
 
 ```bash
 (
@@ -61,110 +61,87 @@ TaxBins 根据分类信息、测序覆盖度和序列组成，把宏基因组组
 
 **看到 `Host checks passed` 就通过了。** 如果显示 `Missing: zstd`，说明缺少解压工具 `zstd`，装好它再检查一次。其他提示见[环境检查报错](#errors-zh)。
 
-安装目录需要能写入文件、运行程序、创建软链接和保存超过 4 GB 的文件。软件使用 CPU。样本和输出所需的空间另计。检查通过后，选择 [A 完整版](#full-zh)、[B 演示版](#demo-zip-zh) 或 [C 从 Git 安装](#git-zh)。
+安装目录要能写入文件、运行程序、创建软链接和保存超过 4 GB 的文件。安装预留 75 GB，包含安装包。如果同一块盘还保留下载缓存，共预留 95 GB。样本和结果所需空间另计。
 
-### A1. 下载带 GTDB R232 参考库的完整版 {#full-zh}
+### A1. 下载 TaxBins {#full-zh}
 
-**已经有完整 ZIP 和校验文件，直接到 [A2](#extract-zh)。** 分析服务器可以离线，只有负责下载的电脑需要登录 GitHub。
+**已有 `TaxBins-1.0.1.zip`，直接到 [A2 解压](#extract-zh)。**
 
-在能联网的 Linux 电脑上准备一个空目录。需要能访问[私有发行页](https://github.com/fuyucheng514-tech/TaxBins/releases/tag/v1.0.0-r3)的账号、[GitHub 命令行工具 gh](https://cli.github.com/)、Python 3.9 及以上，以及支持硬链接的磁盘。下载和缓存共预留 35 GB。若下载、缓存、安装都在同一块盘，合计预留 95 GB。
+在能联网的 Linux 电脑上打开一个空目录。需要能访问[私有发行页](https://github.com/fuyucheng514-tech/TaxBins/releases/tag/v1.0.1)的账号、[GitHub 命令行工具 gh](https://cli.github.com/)、Python 3.9 及以上，以及支持硬链接的磁盘。下载和缓存共预留 35 GB。
 
-在空目录运行下面这段，按提示登录。程序会下载并核对各个分片，合成一个 16.36 GB 的安装包。
+粘贴下面的命令，按提示登录。程序先下载并校验下载工具（`.pyz`），再自动获取运行环境和参考库分片，生成完整的 ZIP 安装包。
 
 ```bash
 gh auth login &&
-gh release download v1.0.0-r3 -R fuyucheng514-tech/TaxBins \
-  -p get-taxbins.py -p SHA256SUMS.txt &&
-grep -Fx 'aeba311644ab88a103439c2c963bd90de732f2de18ff995ec271d00c4489fc08  get-taxbins.py' SHA256SUMS.txt | sha256sum -c - &&
-python3 -I get-taxbins.py complete &&
-grep -Fx '2ca4866f06062d92ceb7a4cebee4aadf0d2a18592bfb35f8a34b5abde86d8943  TaxBins-1.0.0-r3-complete.zip' SHA256SUMS.txt | sha256sum -c -
+gh release download v1.0.1 -R fuyucheng514-tech/TaxBins \
+  -p TaxBins-1.0.1.pyz -p SHA256SUMS.txt &&
+grep -Fx '8be63cab7fdccaaf9f98c37621cc2a9bd6539a29275e67cf339be9c6e9f1a7bb  TaxBins-1.0.1.pyz' SHA256SUMS.txt | sha256sum -c - &&
+python3 -I TaxBins-1.0.1.pyz
 ```
 
-**看到 `TaxBins-1.0.0-r3-complete.zip: OK` 就下载好了。** 如果在另一台电脑下载，把下面两个文件一起传到分析服务器的同一目录。
+**看到 `Verified` 和以 `TaxBins-1.0.1.zip` 结尾的路径，就下载好了。** 如果要换一台服务器安装，只需传这一个 16.14 GB 的 ZIP。[下载中断怎么办？](#resume-zh)
 
-- `TaxBins-1.0.0-r3-complete.zip` 包含软件、运行环境和参考库。
-- `SHA256SUMS.txt` 用于核对传输后的文件是否完整。
+### A2. 校验并解压安装包 {#extract-zh}
 
-### A2. 解压完整版 {#extract-zh}
-
-进入存放这两个文件的目录。只把 ZIP 和校验文件传到服务器安装时，预留 75 GB。使用支持 ZIP64 的 `unzip`。
-
-下面的命令先校验 ZIP，再创建 `complete-r3/` 并解压，最后进入软件目录并显示当前位置。
+进入存放 `TaxBins-1.0.1.zip` 的目录。这里将新建 `TaxBins/` 文件夹。如果已有同名文件夹，请在新目录中安装。下面的命令先校验文件，再用支持 ZIP64 的 `unzip` 解压，最后显示进入的软件目录。
 
 ```bash
-grep -Fx '2ca4866f06062d92ceb7a4cebee4aadf0d2a18592bfb35f8a34b5abde86d8943  TaxBins-1.0.0-r3-complete.zip' SHA256SUMS.txt | sha256sum -c - &&
-mkdir complete-r3 &&
-unzip -q TaxBins-1.0.0-r3-complete.zip -d complete-r3 &&
-cd complete-r3/TaxBins &&
+echo 'd4fb66061409ad8d1961e584e311707b7b81b6acd68a536c0a6b1d2b3fa7ba2d  TaxBins-1.0.1.zip' | sha256sum -c - &&
+unzip -q TaxBins-1.0.1.zip &&
+cd TaxBins &&
 pwd
 ```
 
-**先看 `TaxBins-1.0.0-r3-complete.zip: OK`，再看最后一行路径是否以 `complete-r3/TaxBins` 结尾。** 留在这个终端，接着做 A3。如果参考库要单独放到另一块硬盘，改走[指定磁盘安装](#disk-zh)。
+**先看 `TaxBins-1.0.1.zip: OK`，再看最后一行路径是否以 `/TaxBins` 结尾。** 留在这个终端，接着做 A3。如果参考库要放到另一块硬盘，改走[指定磁盘安装](#disk-zh)。
 
 ### A3. 安装软件和参考库 {#db-zh}
 
-在刚进入的 `complete-r3/TaxBins/` 目录运行。第一行安装运行环境，把随包提供的 78 个分片还原成约 33.21 GB 的参考库。第二行逐个核对还原出的 45 个文件。全程可离线完成。
+在刚进入的 `TaxBins/` 目录运行。第一行安装运行环境，把随包提供的 78 个分片还原成约 33.21 GB 的 GTDB R232 参考库。第二行逐个核对 45 个索引文件。全程可离线完成。
 
 ```bash
 bash setup.sh --study &&
 ./taxbins db verify
 ```
 
-**看到 `Verified all 45 frozen index files in` 和参考库路径，就装好了。** 以后每个样本都能复用这个库。现在直接去跑自己的样本，跳过 B、C 和演示。
+**看到 `Verified all 45 frozen index files in` 和参考库路径，就装好了。** 以后每个样本都能复用这个库。直接去跑自己的样本即可，B、C 都可以跳过。
 
-[跑一个样本](#single-zh){: .tb-primary } [多个样本怎么选](#modes-zh){: .tb-secondary }
+[跑一个样本](#single-zh){: .tb-primary } [多个样本怎么选](#modes-zh){: .tb-secondary } [试跑示例](#demo-zh){: .tb-textlink }
 
-### B. 下载并解压演示版 {#demo-zip-zh}
+### B. 只试跑示例，暂不下载 GTDB {#demo-zip-zh}
 
-只想先试跑时选这一条，预留 5 GB。从 [GitHub 发行页](https://github.com/fuyucheng514-tech/TaxBins/releases/tag/v1.0.0-r3) 下载 `TaxBins-1.0.0-r3-demo.zip`（466 MB）和 `SHA256SUMS.txt`，放进同一个空目录。如果演示包在随附的 `optional/` 子目录里，按随包说明中的演示命令解压即可。
-
-下面的命令检查下载是否完整，解压演示包并进入软件目录。
-
-```bash
-grep -Fx '44d1d0211e050a2bde40d5aca9dd43093488467b5c25e05960a1af3c958c5305  TaxBins-1.0.0-r3-demo.zip' SHA256SUMS.txt | sha256sum -c - &&
-mkdir demo-r3 &&
-unzip -q TaxBins-1.0.0-r3-demo.zip -d demo-r3 &&
-cd demo-r3/TaxBins &&
-pwd
-```
-
-**看到 `TaxBins-1.0.0-r3-demo.zip: OK` 和以 `demo-r3/TaxBins` 结尾的路径**，直接去[第 2 节运行演示](#demo-zh)。演示用的是小型模拟参考库。换成自己的数据时，选[完整版](#full-zh)或[自建库](#custom-zh)。
-
-### C. 从 Git 安装 {#git-zh}
-
-需要保留源码版本记录时选这一条。在已装 Git 和 [GitHub CLI](https://cli.github.com/) 的联网 Linux 电脑上，进入准备放软件的目录。用有仓库权限的账号登录，下载 v1.0.0-r3 源码。
+已经用 ZIP 安装好软件时，直接去[第 2 节](#demo-zh)。如果还没安装，只想先试跑，在已装 Git 和 [GitHub CLI](https://cli.github.com/) 的联网 Linux 服务器上打开空目录。用有仓库权限的账号登录，下载指定版本的源码。
 
 ```bash
 gh auth login &&
-gh repo clone fuyucheng514-tech/TaxBins -- --branch v1.0.0-r3 --depth 1 &&
+gh repo clone fuyucheng514-tech/TaxBins -- --branch v1.0.1 --depth 1 &&
 cd TaxBins &&
 pwd
 ```
 
-最后一行是新建的 `TaxBins/` 路径。留在这个目录，按用途选下面一段。
-
-**跑自己的样本**，在刚进入的 `TaxBins/` 目录下载运行环境和 GTDB R232，安装并核对参考库。
+最后一行路径以 `/TaxBins` 结尾。留在这个目录，下载并安装运行环境。
 
 ```bash
-python3 tools/get-taxbins.py complete --assets-only &&
+python3 -I tools/fetch.py --runtime-only &&
+bash setup.sh --demo
+```
+
+看到 `Ready.` 后，去[第 2 节运行演示](#demo-zh)。以后想用 GTDB 跑自己的数据，可以在这个目录继续做 C。
+
+### C. 在 Git 源码目录安装参考库 {#git-zh}
+
+打开 TaxBins 1.0.1 源码中有 `setup.sh` 的目录。还没有源码时，先执行 [B 的第一段命令](#demo-zip-zh)。在 GitHub CLI 中登录有仓库权限的账号后，运行以下命令，补齐依赖并核对参考库。
+
+```bash
+python3 -I tools/fetch.py &&
 bash setup.sh --study &&
 ./taxbins db verify
 ```
 
 看到 `Verified all 45 frozen index files in` 后，[选择分箱模式](#modes-zh)。
 
-**只跑演示或自建参考库**，下载并安装运行环境。
-
-```bash
-python3 tools/get-taxbins.py demo --assets-only &&
-bash setup.sh --demo
-```
-
-看到 `Ready.` 后，[运行演示](#demo-zh)或[自建参考库](#custom-zh)。
-
 ## 2. 用包内数据试跑 {#demo-zh}
 
-目标是从 36 条模拟 contig 得到 3 个箱。在解压后的 `demo-r3/TaxBins/` 或 `complete-r3/TaxBins/` 运行。下面三行依次准备运行环境、显示版本、生成示例并完成分箱。程序会创建 `tutorial/`。
+目标是从 36 条模拟 contig 得到 3 个箱。在安装好的 `TaxBins/` 目录运行。下面三行依次准备运行环境、显示版本、生成示例并完成分箱。程序会创建 `tutorial/`。
 
 ```bash
 bash setup.sh --demo &&
@@ -192,7 +169,7 @@ cat result/summary.tsv &&
 ls result/refined/demo/bins/
 ```
 
-两次归属一致时，`cmp` 不打印文字，屏幕会直接显示汇总表和三个 FASTA 文件名。换自己的数据时，使用[完整参考库](#full-zh)或[自建库](#custom-zh)，按下节替换输入文件。
+两次归属一致时，`cmp` 不打印文字，屏幕会直接显示汇总表和三个 FASTA 文件名。换自己的数据时，使用[GTDB R232](#db-zh)或[自建库](#custom-zh)，按下节替换输入文件。
 
 ## 3. 按组装方式跑自己的样本 {#modes-zh}
 
@@ -309,7 +286,7 @@ ls result/refined/demo/bins/
 
 ### 把 GTDB R232 放在另一块盘 {#disk-zh}
 
-解压完整版后，在 `complete-r3/TaxBins/` 里运行。把两处 `/data/taxbins/r232` 换成大容量磁盘上的同一个新目录。第一行只装运行环境，后两行在指定位置安装并检查索引。
+解压安装包后，在 `TaxBins/` 里运行。把两处 `/data/taxbins/r232` 换成大容量磁盘上的同一个新目录。第一行只装运行环境，后两行在指定位置安装并检查索引。
 
 ```bash
 bash setup.sh --demo &&
@@ -321,7 +298,7 @@ bash setup.sh --demo &&
 
 ### 用自己的参考基因组建库 {#custom-zh}
 
-如果只解压了演示包，先在 `TaxBins/` 中运行 `bash setup.sh --demo`，等到显示 `Ready.`。建库还需要支持 Rust 2021 的 `rustc` 和系统链接器。每个参考物种准备一份核酸 FASTA。在 `TaxBins/` 下，用下面的命令生成 `references.tsv`，再将示例编号、物种名和路径改成自己的。每个编号和物种名只用一次。
+如果只解压了 ZIP，先在 `TaxBins/` 中运行 `bash setup.sh --demo`，等到显示 `Ready.`。建库还需要支持 Rust 2021 的 `rustc` 和系统链接器。每个参考物种准备一份核酸 FASTA。在 `TaxBins/` 下，用下面的命令生成 `references.tsv`，再将示例编号、物种名和路径改成自己的。每个编号和物种名只用一次。
 
 ```bash
 (set -C; [[ ! -e references.tsv && ! -L references.tsv ]] && printf 'accession\tspecies\tpath\nref_001\tReference species A\trefs/a.fna.gz\nref_002\tReference species B\trefs/b.fna\n' > references.tsv)
@@ -342,10 +319,21 @@ bash setup.sh --demo &&
 | `Missing:` 后面跟着工具名 | 安装提示中的工具，再执行[服务器检查](#host-zh)。 |
 | `Python 3.9+ required` | 让 `python3` 指向 3.9 或更高版本。 |
 | `glibc 2.38+ required` 或 `Cannot confirm x86-64-v3 support` | 请管理员确认节点支持 x86-64-v3，系统使用 glibc 2.38 或更高版本。 |
-| GitHub 显示 404 | 登录有私库读取权限的账号，或使用收到的 ZIP 和校验文件离线安装。 |
-| ZIP 校验失败 | 重新获取同一版本的 ZIP 和校验文件，在新目录解压。 |
+| GitHub 显示 404 | 登录有私库读取权限的账号，或用收到的 ZIP 离线安装。 |
+| ZIP 校验失败 | 重新获取 `TaxBins-1.0.1.zip`，再做 A2。 |
 | BAM 检查失败 | 核对组装版本、序列名、长度、顺序、坐标排序和索引。 |
 | contig 数量不足 | 每份组装至少要有 17 条长度达到 2,000 bp 的 contig。 |
 | 输出目录已存在 | 用 `-o` 换一个新目录名，例如 `bins2`。 |
+
+### 继续中断的下载 {#resume-zh}
+
+如果 `TaxBins-1.0.1.pyz` 和 `SHA256SUMS.txt` 已经下载好，在原下载目录执行下面的命令。程序会核对已有分片，继续获取缺少的部分。
+
+```bash
+grep -Fx '8be63cab7fdccaaf9f98c37621cc2a9bd6539a29275e67cf339be9c6e9f1a7bb  TaxBins-1.0.1.pyz' SHA256SUMS.txt | sha256sum -c - &&
+python3 -I TaxBins-1.0.1.pyz
+```
+
+看到 `Verified` 和 ZIP 路径后，继续 [A2 解压](#extract-zh)。
 
 [完整参数](commands.md) · [更多排错示例](troubleshooting.md) · [英文使用手册](index.md)

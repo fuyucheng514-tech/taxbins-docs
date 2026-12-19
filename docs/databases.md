@@ -5,13 +5,13 @@ TaxBins uses the reference index to look up taxonomic matches. Map your reads to
 | What do you have? | What to do |
 |---|---|
 | The installer already reported `Verified all 45 frozen index files` | [Run your samples](index.md#choose-a-workflow). TaxBins finds the default index automatically. |
-| The complete ZIP, unpacked | [Restore GTDB R232](#restore-the-frozen-gtdb-r232-index) or [use a different disk](#place-the-index-on-another-disk). |
+| The offline ZIP, unpacked | [Restore GTDB R232](#restore-the-frozen-gtdb-r232-index) or [use a different disk](#place-the-index-on-another-disk). |
 | A Git clone | [Download the reference files](#fetch-assets) first. |
 | Your own reference genomes | [Build a custom index](#build-an-index-from-your-own-genomes). |
 
 ## Restore GTDB R232 {#restore-the-frozen-gtdb-r232-index}
 
-In `complete-r3/TaxBins/`, run these two lines to install the CPU tools and restore the bundled database offline. The 78 compressed parts total 15.67 GB. Setup checks the parts and restores 33.21 GB of index files.
+In `TaxBins/`, run these two lines to install the CPU tools and restore the bundled database offline. The 78 compressed parts total 15.67 GB. Setup checks the parts and restores 33.21 GB of index files.
 
 ```bash
 bash setup.sh --study &&
@@ -25,14 +25,14 @@ bash setup.sh --study &&
 If you cloned the private repository, open the cloned `TaxBins/` folder on a connected machine with GitHub CLI access. Download the runtime and the reference parts once.
 
 ```bash
-python3 tools/get-taxbins.py complete --assets-only
+python3 -I tools/fetch.py
 ```
 
-When you see `Next: bash setup.sh --study`, the files are in `assets/runtime/` and `assets/index/`. Choose the [default installation](#restore-the-frozen-gtdb-r232-index) or a [separate disk](#place-the-index-on-another-disk).
+When you see `Ready for setup.`, the files are in `assets/runtime/` and `assets/index/`. Choose the [default installation](#restore-the-frozen-gtdb-r232-index) or a [separate disk](#place-the-index-on-another-disk).
 
 ## Place the index on another disk
 
-From the unpacked complete package or a clone with the files above, choose a new directory on the larger disk. Replace both occurrences of `/data/taxbins/r232` with its path. Here `--demo` installs the runtime alone. The next two lines install and check the full GTDB R232 index on the other disk.
+From the unpacked offline package or a clone with the files above, choose a new directory on the larger disk. Replace both occurrences of `/data/taxbins/r232` with its path. Here `--demo` installs the runtime alone. The next two lines install and check the full GTDB R232 index on the other disk.
 
 ```bash
 bash setup.sh --demo &&
@@ -51,7 +51,7 @@ Your bins are in `bins/refined/S01/bins/`. Reuse the same `--db` path for future
 
 ## Build an index from your own genomes
 
-Use this option when you want to choose which genomes TaxBins searches. The [demo package](install.md#demo-zip) provides the runtime. If you have only unpacked the ZIP, run `bash setup.sh --demo` in `TaxBins/` and wait for `Ready.` You also need `rustc` with Rust 2021 support and a system linker.
+Use this option when you want to choose which genomes TaxBins searches. The [runtime-only installation](install.md#demo-zip) is sufficient for this option. If you have only unpacked the ZIP, run `bash setup.sh --demo` in `TaxBins/` and wait for `Ready.` You also need `rustc` with Rust 2021 support and a system linker.
 
 ### 1. List your reference genomes
 

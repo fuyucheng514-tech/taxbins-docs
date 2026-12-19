@@ -2,11 +2,11 @@
 
 Run the built-in example to recover **three bins from 36 synthetic contigs**. You can do this offline without supplying a FASTA, BAM or full GTDB index.
 
-[Get the demo ZIP](install.md#demo-zip) · [中文示例](zh.md#demo-zh) · [Skip to my own sample](single-sample.md)
+[Install just the runtime](install.md#demo-zip) · [中文示例](zh.md#demo-zh) · [Skip to my own sample](single-sample.md)
 
 ## 1. Run the demo {#1-make-the-example}
 
-Open `demo-r3/TaxBins/` or `complete-r3/TaxBins/`. Copy the whole block. It sets up the CPU tools, prints the software version and creates the example in a new folder called `tutorial/`.
+Open the `TaxBins/` directory from the ZIP or Git checkout. Copy the whole block. It sets up the CPU tools, prints the software version and creates the example in a new folder called `tutorial/`.
 
 ```bash
 bash setup.sh --demo &&
@@ -42,7 +42,7 @@ ls result/refined/demo/bins/
 
 ## 4. Switch to your sample {#4-move-to-your-own-assembly}
 
-With the [full GTDB R232 index](install.md#complete-offline-zip) installed, open `complete-r3/TaxBins/`. Replace `S01.fa` and `S01.bam` with your assembly and the sorted, indexed BAM mapped to it. Replace `S01` with your sample ID. TaxBins finds the installed index automatically.
+With the [full GTDB R232 index](install.md#complete-offline-zip) installed, open `TaxBins/`. Replace `S01.fa` and `S01.bam` with your assembly and the sorted, indexed BAM mapped to it. Replace `S01` with your sample ID. TaxBins finds the installed index automatically.
 
 ```bash
 ./taxbins bin -i S01.fa -b S01.bam \

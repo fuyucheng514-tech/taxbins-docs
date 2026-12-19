@@ -59,7 +59,7 @@ The two rows have the same sample name, `pool`, and different channels, `siteA` 
 
 ## JSON for existing workflows
 
-If your workflow uses JSON, supply `--manifest` instead of `--samples`. In v1.0.0-r3, sample order and the order of keys in each `bams` object set the coverage order. Keep key sorting turned off when saving. For the examples below, put each JSON file in `TaxBins/` alongside `assemblies/` and `alignments/`.
+If your workflow uses JSON, supply `--manifest` instead of `--samples`. In v1.0.1, sample order and the order of keys in each `bams` object set the coverage order. Keep key sorting turned off when saving. For the examples below, put each JSON file in `TaxBins/` alongside `assemblies/` and `alignments/`.
 
 ### One sample
 
