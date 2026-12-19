@@ -14,9 +14,9 @@ Run from a TaxBins **v1.0.0-r3** installation. Examples use `./taxbins`. If the 
 | Short | Long | Meaning |
 |---|---|---|
 | `-i` | `--fasta` | One assembled FASTA for `bin` or `validate`. In `db build` use `-i` or `--references` for a reference table. |
-| `-b` | `--bam` | One or more ordered BAM paths. Each file needs a BAI or CSI. |
+| `-b` | `--bam` | List BAM files in the order you want the coverage channels to appear. Each BAM needs a BAI or CSI index. |
 | `-o` | `--outdir` | A new directory. `bin` also accepts the older spelling `--out`. |
-| `-t` | `--threads` | Positive thread request. Default 4. |
+| `-t` | `--threads` | Number of CPU threads to request. The default is 4 for `bin`. |
 | `-q` | `--quiet` | Suppress progress. Keep the summary and log. |
 | `-h` | `--help` | Show examples and accepted options. |
 

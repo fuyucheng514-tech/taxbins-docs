@@ -33,9 +33,13 @@ Run `bash setup.sh --demo` from a demo or complete extraction. For a clone, down
 - For `--mode multi`, use original per-sample FASTAs and align every library to the [same prefixed reference](multi-sample.md#prepare-a-common-mapping-reference).
 - Resolve TSV and JSON paths relative to the file containing them. Resolve direct file arguments relative to your working directory.
 
+## Ambiguous contig identifier
+
+Within one assembly, TaxBins compares the part of each contig ID after the last `__`. For example, `left__42` and `right__42` both end in `42`. Use distinct suffixes within the assembly. If you change the FASTA identifiers, regenerate the corresponding alignments and indexes.
+
 ## Too few eligible contigs
 
-Each owner assembly needs at least 17 contigs of 2,000 bp or longer. This permits 16 neighbours per retained contig. The size rule applies before binning. Every nonempty assigned bin is exported.
+Each assembly needs at least 17 contigs of 2,000 bp or longer. This permits 16 neighbours per retained contig. The size rule applies before binning. Every nonempty assigned bin is exported.
 
 ## A run stopped after creating outputs
 

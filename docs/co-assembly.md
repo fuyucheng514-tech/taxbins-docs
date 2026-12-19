@@ -1,6 +1,8 @@
 # Pooled co-assembly
 
-Use this workflow when reads from several libraries have already been assembled together into **one** FASTA. Keep the abundance information from each library by mapping it separately to the pooled assembly.
+Use this workflow when reads from several libraries were assembled together into **one FASTA**. Map each library separately to that assembly. Keep one sorted, indexed BAM per library.
+
+For example, replace `pooled.fa` with the shared assembly and `A.bam` and `B.bam` with the two alignments. For more libraries, list the remaining BAMs after `B.bam` in both commands.
 
 ## Bin the pooled assembly
 
@@ -11,7 +13,7 @@ Choose a new output directory. Install the [reference database](databases.md) fi
 ./taxbins bin --mode coassembly -i pooled.fa -b A.bam B.bam -o pooled -t 8
 ```
 
-Each BAM must be coordinate-sorted and indexed, with the same reference dictionary and order. Supply at least two BAMs. Their order defines the coverage channels. Use `--sample` to replace the default name `pool`.
+Supply at least two BAMs with the same reference names, lengths and order. Their order defines the coverage channels. Use `--sample` to replace the default name `pool`.
 
 The result is a **single** collection in `pooled/refined/pool/bins/` with one membership table. If each sample has its own assembly, choose [multi-sample binning](multi-sample.md).
 

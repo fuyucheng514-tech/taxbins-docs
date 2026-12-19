@@ -2,32 +2,45 @@
 
 # TaxBins
 
-Recover genome bins from assembled contigs and mapped reads. Supply a FASTA and one or more indexed BAMs. TaxBins writes a membership table and a FASTA file for each nonempty bin.
+TaxBins groups metagenomic contigs into genome bins using taxonomic matches, read coverage and sequence composition.
 
-[Install TaxBins](install.md){: .tb-primary } [Run the example](quickstart.md){: .tb-secondary } [中文教程](zh.md){: .tb-textlink }
+[Install TaxBins](install.md){: .tb-primary } [Choose a workflow](#choose-a-workflow){: .tb-secondary } [Try the demo](quickstart.md){: .tb-textlink } [中文教程](zh.md){: .tb-textlink }
 
-## Bin a sample
+## Bin your own sample
 
-With the [reference index](databases.md) installed, run from the `TaxBins/` directory. Use a new output path.
+With the [GTDB R232 index](databases.md) installed, run this from `TaxBins/`. **Replace `S01.fa` and `S01.bam` with your file paths** and `S01` with your sample ID.
 
 ```bash
-./taxbins bin -i contigs.fa -b reads.bam -o bins -t 8
+./taxbins bin -i S01.fa -b S01.bam \
+  --sample S01 -o bins -t 8
 ```
 
-Find the FASTAs in `bins/refined/sample/bins/`. Open `bins/summary.tsv` for the bin count and the location of the membership table. [Read the results](outputs.md)
+**Find your bins** in `bins/refined/S01/bins/`. Open `bins/summary.tsv` for the bin count. The assignment table is `bins/refined/S01/S01.membership.tsv`.
+
+| In the command | What to use |
+|---|---|
+| `-i S01.fa` | Your assembled contigs. At least 17 must be 2,000 bp or longer. |
+| `-b S01.bam` | Reads mapped to that exact assembly and sorted by coordinate. Keep `S01.bam.bai` or `S01.bam.csi` beside the BAM. TaxBins finds the index automatically. |
+| `--sample S01` | A label for your sample. Changing it also changes the folder under `refined/`. |
+| `-o bins` | A new output directory that TaxBins will create. Choose a different name for each run. |
+| `-t 8` | Number of CPU threads to request. |
+
+Starting with FASTQ files? Assemble the reads, map each library back to the assembly, then sort and index the BAM. If you already have the FASTA and BAM, you can start with the command above.
+
+[Check the inputs first](single-sample.md#check-the-inputs-and-run) · [Use a custom index](databases.md#build-an-index-from-your-own-genomes) · [Read the results](outputs.md)
 
 ## Choose a workflow
 
-| Assembly design | Input | Output |
+| What did you assemble? | Where did you map the reads? | Workflow |
 |---|---|---|
-| [Single sample](single-sample.md) | One FASTA and one or more BAMs from that sample | One set of bins |
-| [Multiple assemblies](multi-sample.md) | One FASTA per sample, BAMs mapped to a combined reference | One set per sample |
-| [Pooled co-assembly](co-assembly.md) | One pooled FASTA, one BAM per library | One shared set |
+| One sample | To its assembly, with one BAM or separate short- and long-read BAMs | [Single sample](single-sample.md) |
+| Each sample separately | Every library to the same combined set of contigs | [Multi-sample](multi-sample.md) |
+| Multiple samples together | Each library separately to the pooled assembly | [Co-assembly](co-assembly.md) |
 
-For multiple BAMs, choose the mode explicitly. [Prepare FASTA, BAM and sample sheets](inputs.md) · [Look up flags](commands.md)
+If each sample has a BAM mapped only to its own assembly, run single-sample binning for each sample. To use coverage across samples, [prepare a common mapping reference](multi-sample.md#prepare-a-common-mapping-reference) first.
 
 ## Try it before installing the full index
 
-The **466 MB demo** includes a CPU runtime and a synthetic example. The [quick start](quickstart.md) checks that both the demo and an explicit file-based command assign the same 36 contigs to 3 bins.
+The [466 MB demo](quickstart.md) includes an artificial assembly, alignments and a small reference for that example. For your own data, install the complete reference or [build your own index](databases.md#build-an-index-from-your-own-genomes).
 
-[Software downloads](https://github.com/fuyucheng514-tech/TaxBins/releases/tag/v1.0.0-r3) require repository read access. Once the appropriate archive is on your Linux machine, installation and binning work offline. [Troubleshooting](troubleshooting.md)
+[GitHub downloads](https://github.com/fuyucheng514-tech/TaxBins/releases/tag/v1.0.0-r3) require access to the private repository. If you already have the ZIP and checksum file, you can [install offline](install.md) without a GitHub login on the analysis computer.

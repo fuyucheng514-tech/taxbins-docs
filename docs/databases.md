@@ -1,6 +1,6 @@
 # Reference databases
 
-The synthetic demo uses its own small reference. For real assemblies, choose the frozen GTDB R232 index or build an index from your own reference FASTAs.
+TaxBins uses a reference index to look up taxonomic matches. The BAM files must still be mapped to your assembly. The synthetic demo uses its own small reference. For real assemblies, choose the frozen GTDB R232 index or build an index from your own reference FASTAs.
 
 ## Restore the frozen GTDB R232 index
 
@@ -33,7 +33,7 @@ For the default location, omit `--db`. `db verify` checks the exact frozen R232 
 
 ## Build an index from your own genomes
 
-For a new build, install rustc with Rust 2021 support and a system linker. The frozen-index installer does not compile Rust. Supply one nucleotide FASTA per reference species. Each accession and species label must be unique. Create a new `references.tsv` with actual tabs. The example stops if the path is already in use. This example writes the header and two reference rows. The builder accepts plain and gzip-compressed FASTAs and resolves paths relative to the manifest.
+For a new build, install rustc with Rust 2021 support and a system linker. The frozen-index installer does not compile Rust. Supply one nucleotide FASTA per reference species. Each accession and species label must be unique. Create a new `references.tsv` with actual tabs. The command writes a header and two reference rows. It stops if the file already exists. The builder accepts plain and gzip-compressed FASTAs and resolves paths relative to the manifest.
 
 ```bash
 (set -C; [[ ! -e references.tsv && ! -L references.tsv ]] && printf 'accession\tspecies\tpath\nref_001\tReference species A\trefs/a.fna.gz\nref_002\tReference species B\trefs/b.fna\n' > references.tsv)

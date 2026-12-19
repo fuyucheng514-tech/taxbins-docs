@@ -2,7 +2,7 @@
 
 [Commands by assembly design](index.md#choose-a-workflow) · [Worked example](quickstart.md)
 
-Provide an assembled nucleotide FASTA and coordinate-sorted BAM alignments. Keep a BAI or CSI beside every BAM. Input FASTAs may be gzip-compressed with a `.gz` suffix. Give each contig a unique first token. Each BAM must use the correct reference names and lengths. All channels must share the same reference dictionary and order.
+Provide an assembled nucleotide FASTA and coordinate-sorted BAM alignments. Keep a BAI or CSI beside every BAM. Input FASTAs may be gzip-compressed with a `.gz` suffix. The first word of each FASTA header is the contig ID. Within one assembly the part after the last `__` must also be unique. Each BAM must use the correct reference names and lengths. All channels must share the same reference dictionary and order.
 
 Direct paths passed to `-i` and `-b` start at the working directory. Entries in a TSV or JSON file start at the directory containing that file. Absolute paths work with all three interfaces. Use explicit BAM names in the intended order.
 
@@ -24,7 +24,7 @@ Use the following command to write `samples.tsv` with tab separators. Replace th
 (set -C; [[ ! -e samples.tsv && ! -L samples.tsv ]] && printf 'sample\tfasta\tbam\nsiteA\tsiteA.fa\tA.bam\nsiteB\tsiteB.fa\tB.bam\n' > samples.tsv)
 ```
 
-Use `./taxbins validate --mode multi --samples samples.tsv --check-bam`. The optional Linux check reads BAM headers with the bundled samtools, checks declared coordinate order, compares ordered reference dictionaries and tests end markers. It checks eligible contig names and lengths. It does not rescan all alignments or rebuild indexes.
+Use `./taxbins validate --mode multi --samples samples.tsv --check-bam`. The optional Linux check reads BAM headers with the bundled samtools, checks declared coordinate order, compares ordered reference dictionaries and tests end markers. It checks eligible contig names and lengths. It does not verify nucleotide identity or rebuild indexes. Use the same FASTA that was used for mapping.
 
 ## Named channels in one assembly
 
@@ -40,7 +40,7 @@ In TSV and JSON, the first appearance of each sample sets its order. Within a sa
 
 **Coverage channel order.** The order of samples and of keys within each JSON `bams` object determines channel order in v1.0.0-r3. Some JSON tools sort keys on export. Keep the original manifest or use TSV rows to specify the order explicitly. Check `inputs.json` in the run directory before comparing analyses. The receipt records hashes and may display keys in a different order.
 
-Save a file such as `samples.json` next to the FASTA and BAM, or supply absolute paths. Use unique contig identifiers. Sample and channel names must match `[A-Za-z0-9][A-Za-z0-9_.-]{0,119}`, with no trailing underscore and no double underscores. Keep the portion of each contig ID after the owner prefix unique within that assembly. The double underscore separates a sample name from a contig identifier.
+Save a file such as `samples.json` next to the FASTA and BAM, or supply absolute paths. Use unique contig identifiers. Sample and channel names must match `[A-Za-z0-9][A-Za-z0-9_.-]{0,119}`, with no trailing underscore and no double underscores. In a combined reference, `siteA__contig001` identifies `contig001` from sample `siteA`.
 
 ```json
 {

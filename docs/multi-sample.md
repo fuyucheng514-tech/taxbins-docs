@@ -1,10 +1,12 @@
 # Multi-sample binning
 
-Use this workflow when each sample has its own assembly and you want to use coverage across the libraries. Each assembly keeps its own output bins.
+Use this workflow for **separate assemblies** when each library is mapped to the same combined reference. TaxBins uses coverage across libraries and returns one set of bins per assembly.
+
+Already mapped every library to the combined reference? [Start with the sample sheet](#write-the-sample-sheet-and-run). If each library was mapped only to its own assembly, [bin each sample separately](single-sample.md) or remap as described below.
 
 ## Prepare a common mapping reference
 
-For the example below, the assemblies are `assemblies/siteA.fa` and `assemblies/siteB.fa`. Prefix every contig in the combined mapping FASTA with its owning sample and two underscores, such as `siteA__contig001`. Use plain FASTAs with unprefixed headers. Both must be readable and contain nonempty records with distinct IDs. This command checks both files before publishing `combined.fa`. Existing files are preserved. Use a local filesystem with hard links.
+For the example below, the assemblies are `assemblies/siteA.fa` and `assemblies/siteB.fa`. Prefix every contig in the combined mapping FASTA with its owning sample and two underscores, such as `siteA__contig001`. Use plain FASTAs with unprefixed headers. Each file must contain nonempty sequences with unique IDs. The same ID can occur in different assemblies. The command checks both files before saving `combined.fa`. Existing files are preserved. Use a local filesystem with hard links.
 
 ```bash
 (
@@ -43,8 +45,6 @@ Use the same sample IDs as the prefixes in `combined.fa`. In this example, the `
 ```
 
 Check `cohort/summary.tsv` for two rows. The two FASTA sets are under `cohort/refined/siteA/bins/` and `cohort/refined/siteB/bins/`. Each assembly needs at least 17 retained contigs of 2,000 bp or longer.
-
-If each library was aligned solely to its own assembly, [bin each sample separately](single-sample.md) or realign to the shared mapping reference first.
 
 ## Existing JSON workflows
 

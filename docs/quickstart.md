@@ -1,4 +1,4 @@
-# From a clean install to verified bins
+# Run the bundled example
 
 [Installation](install.md) · [中文教程](zh.md) · [Use your own samples](index.md#choose-a-workflow)
 
@@ -12,7 +12,7 @@ bash setup.sh --demo &&
 ./taxbins demo tutorial
 ```
 
-The demo creates an artificial assembly, an indexed BAM and a three-genome index. It runs both stages and checks every exported sequence. You should see 36 assigned contigs and 3 bins.
+The demo creates an artificial assembly, an indexed BAM and a three-genome index. TaxBins assigns contigs to bins, refines those assignments and checks the exported sequences against the final table. You should see 36 assigned contigs and 3 bins.
 
 ## 2. Run the file-based command on those inputs
 
@@ -42,10 +42,17 @@ A silent `cmp` with exit code 0 means both routes produced identical assignments
 
 ## 4. Move to your own assembly
 
-For a Git checkout, [fetch the complete assets](install.md#git-checkout) first. From the complete edition or a checkout with all assets, install the R232 index with `bash setup.sh --study`. Replace the input names below with your files. Drop the demo database option to select the installed index. The [reference guide](databases.md) describes using a separate disk or a custom index.
+Keep the software installation. Replace the artificial inputs and the demo index before running your own sample.
+
+1. **Reference.** With the [GTDB R232 index installed](databases.md#restore-the-frozen-gtdb-r232-index) in its default location, omit `--db` to use it. With the demo ZIP, [install the full reference](install.md#complete-offline-zip) or [build a custom index](databases.md#build-an-index-from-your-own-genomes) and pass its directory with `--db`.
+2. **Assembly and alignments.** Replace `S01.fa` and `S01.bam` with your assembly and the coordinate-sorted BAM mapped to it. Keep the BAM index next to the BAM.
+3. **Output.** Replace `S01` with your sample ID. Choose a new output directory for `-o`.
 
 ```bash
-./taxbins bin -i contigs.fa -b reads.bam -o bins -t 8
+./taxbins bin -i S01.fa -b S01.bam \
+  --sample S01 -o bins -t 8
 ```
 
-[Other assembly designs](index.md#choose-a-workflow) · [Output files and errors](outputs.md) · [All flags](commands.md)
+Open `bins/summary.tsv`. The number of bins depends on your data. The three-bin expectation applies only to the bundled example.
+
+[Choose a workflow](index.md#choose-a-workflow) · [Check the output](outputs.md)

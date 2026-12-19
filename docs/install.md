@@ -1,6 +1,6 @@
 # Install TaxBins
 
-[Release v1.0.0-r3](https://github.com/fuyucheng514-tech/TaxBins/releases/tag/v1.0.0-r3) requires GitHub read access. The analysis computer can be offline. Choose **one** route, then run the [worked example](quickstart.md).
+[Release v1.0.0-r3](https://github.com/fuyucheng514-tech/TaxBins/releases/tag/v1.0.0-r3) is available to readers of the private GitHub repository. If you received an archive and its checksum file directly, skip the download and start with verification. The analysis computer can be offline. Choose **one** route, then run the [worked example](quickstart.md).
 
 | Goal | Obtain | Space to allow |
 |---|---|---|
@@ -46,9 +46,11 @@ unzip -q TaxBins-1.0.0-r3-demo.zip -d demo-r3 &&
 cd demo-r3/TaxBins
 ```
 
-Continue with the [three-step demo](quickstart.md). The small example uses its own synthetic index.
+Continue with the [bundled example](quickstart.md). The small example uses its own synthetic index.
 
 ## Complete offline ZIP
+
+Already have the complete ZIP and `SHA256SUMS.txt`? [Skip to verification and installation](#verify-and-install-the-complete-zip).
 
 On a connected Linux machine, install the [GitHub CLI](https://cli.github.com/) and Python 3.9+. In an empty directory on a filesystem supporting hard links and large files, run the following commands.
 
@@ -61,20 +63,27 @@ python3 -I get-taxbins.py complete &&
 grep -Fx '2ca4866f06062d92ceb7a4cebee4aadf0d2a18592bfb35f8a34b5abde86d8943  TaxBins-1.0.0-r3-complete.zip' SHA256SUMS.txt | sha256sum -c -
 ```
 
-The downloader checks each file and builds `TaxBins-1.0.0-r3-complete.zip`. If the transfer stops, rerun `python3 get-taxbins.py complete` in the same directory. Finished files in `.taxbins-cache/` are verified and reused. Allow 35 GB for the ZIP and cache, or 95 GB if you keep both and install on the same disk.
+The downloader checks each file and builds `TaxBins-1.0.0-r3-complete.zip`. If the transfer stops, verify the helper again in the same directory, then rerun `python3 -I get-taxbins.py complete`. Finished files in `.taxbins-cache/` are verified and reused. Allow 35 GB for the ZIP and cache, or 95 GB if you keep both and install on the same disk.
 
-Transfer the ZIP and the matching `SHA256SUMS.txt` to the analysis host. In the destination directory, verify and extract the archive.
+## Verify and install the complete ZIP
+
+Transfer the ZIP and the matching `SHA256SUMS.txt` to the analysis host. In the destination directory, verify and extract the archive. For a database on a separate disk, use the first block only and then follow [the separate disk instructions](databases.md#place-the-index-on-another-disk).
 
 ```bash
 grep -Fx '2ca4866f06062d92ceb7a4cebee4aadf0d2a18592bfb35f8a34b5abde86d8943  TaxBins-1.0.0-r3-complete.zip' SHA256SUMS.txt | sha256sum -c - &&
 mkdir complete-r3 &&
 unzip -q TaxBins-1.0.0-r3-complete.zip -d complete-r3 &&
-cd complete-r3/TaxBins &&
+cd complete-r3/TaxBins
+```
+
+For the default location, run this block **only after extraction succeeds**, from the extracted `TaxBins/` directory.
+
+```bash
 bash setup.sh --study &&
 ./taxbins db verify
 ```
 
-The last command checks 45 index files. For a separate database volume, follow [Reference databases](databases.md#place-the-index-on-another-disk) before running `setup.sh --study`.
+The last command checks all 45 index files.
 
 ## Git checkout
 
@@ -89,7 +98,7 @@ bash setup.sh --demo &&
 ./taxbins doctor
 ```
 
-Checking out the release tag may produce a `detached HEAD` message. It is safe to run the tagged version in this state. Use [the example](quickstart.md) to check the installation. To add the original reference, run these commands in the same checkout.
+Checking out the release tag may produce a `detached HEAD` message. It is safe to run the tagged version in this state. Use [the example](quickstart.md) to check the installation. To install the frozen GTDB R232 index, run these commands in the same checkout.
 
 ```bash
 python3 tools/get-taxbins.py complete --assets-only &&
