@@ -1,10 +1,10 @@
-# Install TaxBins 1.0.1
+# Install TaxBins 1.0.0
 
 **Start with the [server check](#host-requirements).** Then choose the row that matches what you have. [中文安装步骤](zh.md#install-zh)
 
 | What you have | Next step |
 |---|---|
-| `TaxBins-1.0.1.zip` | [A2. Unpack the ZIP](#verify-and-install-the-complete-zip) and [A3. Install](#install-index). No sign-in or network needed. |
+| `TaxBins-1.0.0.zip` | [A2. Unpack the ZIP](#verify-and-install-the-complete-zip) and [A3. Install](#install-index). No sign-in or network needed. |
 | GitHub access and a sample to analyse | [A1. Download the ZIP](#complete-offline-zip), then continue to A2 and A3. |
 | GitHub access and just want to try the example | [B. Install the runtime only](#demo-zip). Allow 5 GB. |
 | A copy of the source from Git | [C. Install from source](#git-checkout). |
@@ -36,34 +36,34 @@ Choose a writable folder on a disk that supports executable files, symbolic link
 
 ## A1. Download the ZIP {#complete-offline-zip}
 
-**Already have `TaxBins-1.0.1.zip`?** [Skip to A2](#verify-and-install-the-complete-zip).
+**Already have `TaxBins-1.0.0.zip`?** [Skip to A2](#verify-and-install-the-complete-zip).
 
-On a connected Linux computer, open an empty directory. Use Python 3.9+, the [GitHub CLI](https://cli.github.com/) and an account with access to the [private release](https://github.com/fuyucheng514-tech/TaxBins/releases/tag/v1.0.1). Allow 35 GB on a disk with hard-link support for the ZIP and cache.
+On a connected Linux computer, open an empty directory. Use Python 3.9+, the [GitHub CLI](https://cli.github.com/) and an account with access to the [private release](https://github.com/fuyucheng514-tech/TaxBins/releases/tag/v1.0.0). Allow 35 GB on a disk with hard-link support for the ZIP and cache.
 
 Sign in when prompted. The following commands fetch and check the download tool (`.pyz`), then assemble the offline package from the runtime and reference files.
 
 ```bash
 gh auth login &&
-gh release download v1.0.1 -R fuyucheng514-tech/TaxBins \
-  -p TaxBins-1.0.1.pyz -p SHA256SUMS.txt &&
-grep -Fx '8be63cab7fdccaaf9f98c37621cc2a9bd6539a29275e67cf339be9c6e9f1a7bb  TaxBins-1.0.1.pyz' SHA256SUMS.txt | sha256sum -c - &&
-python3 -I TaxBins-1.0.1.pyz
+gh release download v1.0.0 -R fuyucheng514-tech/TaxBins \
+  -p TaxBins-1.0.0.pyz -p SHA256SUMS.txt &&
+grep -Fx '28353ce4dec75d4ce9c2d74f854617d40043b5c726c34a4b24d1e60f3b991d49  TaxBins-1.0.0.pyz' SHA256SUMS.txt | sha256sum -c - &&
+python3 -I TaxBins-1.0.0.pyz
 ```
 
-**Look for `Verified` followed by a path ending in `TaxBins-1.0.1.zip`.** If the analysis server is offline, transfer just that 16.14 GB ZIP. [Resume an interrupted download](troubleshooting.md#a-download-stopped-or-a-checksum-failed)
+**Look for `Verified` followed by a path ending in `TaxBins-1.0.0.zip`.** If the analysis server is offline, transfer just that 16.14 GB ZIP. [Resume an interrupted download](troubleshooting.md#a-download-stopped-or-a-checksum-failed)
 
 ## A2. Check and extract the ZIP {#verify-and-install-the-complete-zip}
 
-On the analysis server, open the folder containing `TaxBins-1.0.1.zip`. Use an empty installation location with no existing `TaxBins/` folder. This block checks the file against its release checksum, extracts it with ZIP64-capable `unzip` and enters the software directory.
+On the analysis server, open the folder containing `TaxBins-1.0.0.zip`. Use an empty installation location with no existing `TaxBins/` folder. This block checks the file against its release checksum, extracts it with ZIP64-capable `unzip` and enters the software directory.
 
 ```bash
-echo 'd4fb66061409ad8d1961e584e311707b7b81b6acd68a536c0a6b1d2b3fa7ba2d  TaxBins-1.0.1.zip' | sha256sum -c - &&
-unzip -q TaxBins-1.0.1.zip &&
+echo 'e205e85e1c55a13a32b432ae6cd3bda93571409df80f17dbd7d1e54317de7e6d  TaxBins-1.0.0.zip' | sha256sum -c - &&
+unzip -q TaxBins-1.0.0.zip &&
 cd TaxBins &&
 pwd
 ```
 
-**Look for `TaxBins-1.0.1.zip: OK` followed by a path ending in `/TaxBins`.** Stay in this terminal for A3. To put the index on a different disk, follow the [separate disk instructions](databases.md#place-the-index-on-another-disk) instead of A3.
+**Look for `TaxBins-1.0.0.zip: OK` followed by a path ending in `/TaxBins`.** Stay in this terminal for A3. To put the index on a different disk, follow the [separate disk instructions](databases.md#place-the-index-on-another-disk) instead of A3.
 
 ## A3. Install the software and restore GTDB R232 {#install-index}
 
@@ -84,7 +84,7 @@ If you already installed the ZIP, [run the example directly](quickstart.md). Oth
 
 ```bash
 gh auth login &&
-gh repo clone fuyucheng514-tech/TaxBins -- --branch v1.0.1 --depth 1 &&
+gh repo clone fuyucheng514-tech/TaxBins -- --branch v1.0.0 --depth 1 &&
 cd TaxBins &&
 pwd
 ```
@@ -100,7 +100,7 @@ When you see `Ready.`, [run the example](quickstart.md) to get three bins from 3
 
 ## C. Install GTDB R232 in a Git checkout {#git-checkout}
 
-Open the folder with `setup.sh` in your TaxBins 1.0.1 checkout. If you need a checkout, run the first command block in [B](#demo-zip). Sign in to GitHub CLI with repository access. These commands fetch the remaining files into `assets/`, install the software and check the index.
+Open the folder with `setup.sh` in your TaxBins 1.0.0 checkout. If you need a checkout, run the first command block in [B](#demo-zip). Sign in to GitHub CLI with repository access. These commands fetch the remaining files into `assets/`, install the software and check the index.
 
 ```bash
 python3 -I tools/fetch.py &&

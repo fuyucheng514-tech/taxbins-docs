@@ -20,18 +20,18 @@ On the computer downloading the files, open a terminal and check which account t
 
 ```bash
 gh auth status &&
-gh release view v1.0.1 -R fuyucheng514-tech/TaxBins
+gh release view v1.0.0 -R fuyucheng514-tech/TaxBins
 ```
 
-You should see the signed-in account and release v1.0.1. If you can only open the public guide, ask the repository owner for read access or for the [offline ZIP](install.md#verify-and-install-the-complete-zip).
+You should see the signed-in account and release v1.0.0. If you can only open the public guide, ask the repository owner for read access or for the [offline ZIP](install.md#verify-and-install-the-complete-zip).
 
 ## A download stopped or a checksum failed
 
-**If the connection dropped**, open the original download folder containing `TaxBins-1.0.1.pyz` and `SHA256SUMS.txt`. The downloader checks and reuses completed files in `.taxbins-cache/`.
+**If the connection dropped**, open the original download folder containing `TaxBins-1.0.0.pyz` and `SHA256SUMS.txt`. The downloader checks and reuses completed files in `.taxbins-cache/`.
 
 ```bash
-grep -Fx '8be63cab7fdccaaf9f98c37621cc2a9bd6539a29275e67cf339be9c6e9f1a7bb  TaxBins-1.0.1.pyz' SHA256SUMS.txt | sha256sum -c - &&
-python3 -I TaxBins-1.0.1.pyz
+grep -Fx '28353ce4dec75d4ce9c2d74f854617d40043b5c726c34a4b24d1e60f3b991d49  TaxBins-1.0.0.pyz' SHA256SUMS.txt | sha256sum -c - &&
+python3 -I TaxBins-1.0.0.pyz
 ```
 
 When you see `Verified` and the ZIP path, [continue with A2](install.md#verify-and-install-the-complete-zip). If either download file is missing, start [A1](install.md#complete-offline-zip) in an empty directory.

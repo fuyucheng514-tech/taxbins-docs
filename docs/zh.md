@@ -1,4 +1,4 @@
-<p class="tb-version">中文使用手册 &nbsp; / &nbsp; v1.0.1</p>
+<p class="tb-version">中文使用手册 &nbsp; / &nbsp; v1.0.0</p>
 
 # TaxBins 中文入门
 
@@ -33,7 +33,7 @@ TaxBins 根据分类信息、测序覆盖度和序列组成，把宏基因组组
 
 | 我现在有什么？ | 从哪里开始？ |
 |---|---|
-| 已经收到 `TaxBins-1.0.1.zip` | **[A2 解压](#extract-zh) → [A3 安装](#db-zh) → [跑自己的样本](#modes-zh)**，全程可以离线。 |
+| 已经收到 `TaxBins-1.0.0.zip` | **[A2 解压](#extract-zh) → [A3 安装](#db-zh) → [跑自己的样本](#modes-zh)**，全程可以离线。 |
 | 有 GitHub 仓库权限，想跑自己的样本 | 从 [A1 下载安装包](#full-zh) 开始，接着做 A2、A3。 |
 | 有 GitHub 仓库权限，只想试跑 | 选 [B 轻量试跑](#demo-zip-zh)，预留 5 GB 空间。 |
 | 已经用 Git 下载了源码 | 选 [C 安装参考库](#git-zh)。 |
@@ -65,34 +65,34 @@ TaxBins 根据分类信息、测序覆盖度和序列组成，把宏基因组组
 
 ### A1. 下载 TaxBins {#full-zh}
 
-**已有 `TaxBins-1.0.1.zip`，直接到 [A2 解压](#extract-zh)。**
+**已有 `TaxBins-1.0.0.zip`，直接到 [A2 解压](#extract-zh)。**
 
-在能联网的 Linux 电脑上打开一个空目录。需要能访问[私有发行页](https://github.com/fuyucheng514-tech/TaxBins/releases/tag/v1.0.1)的账号、[GitHub 命令行工具 gh](https://cli.github.com/)、Python 3.9 及以上，以及支持硬链接的磁盘。下载和缓存共预留 35 GB。
+在能联网的 Linux 电脑上打开一个空目录。需要能访问[私有发行页](https://github.com/fuyucheng514-tech/TaxBins/releases/tag/v1.0.0)的账号、[GitHub 命令行工具 gh](https://cli.github.com/)、Python 3.9 及以上，以及支持硬链接的磁盘。下载和缓存共预留 35 GB。
 
 粘贴下面的命令，按提示登录。程序先下载并校验下载工具（`.pyz`），再自动获取运行环境和参考库分片，生成完整的 ZIP 安装包。
 
 ```bash
 gh auth login &&
-gh release download v1.0.1 -R fuyucheng514-tech/TaxBins \
-  -p TaxBins-1.0.1.pyz -p SHA256SUMS.txt &&
-grep -Fx '8be63cab7fdccaaf9f98c37621cc2a9bd6539a29275e67cf339be9c6e9f1a7bb  TaxBins-1.0.1.pyz' SHA256SUMS.txt | sha256sum -c - &&
-python3 -I TaxBins-1.0.1.pyz
+gh release download v1.0.0 -R fuyucheng514-tech/TaxBins \
+  -p TaxBins-1.0.0.pyz -p SHA256SUMS.txt &&
+grep -Fx '28353ce4dec75d4ce9c2d74f854617d40043b5c726c34a4b24d1e60f3b991d49  TaxBins-1.0.0.pyz' SHA256SUMS.txt | sha256sum -c - &&
+python3 -I TaxBins-1.0.0.pyz
 ```
 
-**看到 `Verified` 和以 `TaxBins-1.0.1.zip` 结尾的路径，就下载好了。** 如果要换一台服务器安装，只需传这一个 16.14 GB 的 ZIP。[下载中断怎么办？](#resume-zh)
+**看到 `Verified` 和以 `TaxBins-1.0.0.zip` 结尾的路径，就下载好了。** 如果要换一台服务器安装，只需传这一个 16.14 GB 的 ZIP。[下载中断怎么办？](#resume-zh)
 
 ### A2. 校验并解压安装包 {#extract-zh}
 
-进入存放 `TaxBins-1.0.1.zip` 的目录。这里将新建 `TaxBins/` 文件夹。如果已有同名文件夹，请在新目录中安装。下面的命令先校验文件，再用支持 ZIP64 的 `unzip` 解压，最后显示进入的软件目录。
+进入存放 `TaxBins-1.0.0.zip` 的目录。这里将新建 `TaxBins/` 文件夹。如果已有同名文件夹，请在新目录中安装。下面的命令先校验文件，再用支持 ZIP64 的 `unzip` 解压，最后显示进入的软件目录。
 
 ```bash
-echo 'd4fb66061409ad8d1961e584e311707b7b81b6acd68a536c0a6b1d2b3fa7ba2d  TaxBins-1.0.1.zip' | sha256sum -c - &&
-unzip -q TaxBins-1.0.1.zip &&
+echo 'e205e85e1c55a13a32b432ae6cd3bda93571409df80f17dbd7d1e54317de7e6d  TaxBins-1.0.0.zip' | sha256sum -c - &&
+unzip -q TaxBins-1.0.0.zip &&
 cd TaxBins &&
 pwd
 ```
 
-**先看 `TaxBins-1.0.1.zip: OK`，再看最后一行路径是否以 `/TaxBins` 结尾。** 留在这个终端，接着做 A3。如果参考库要放到另一块硬盘，改走[指定磁盘安装](#disk-zh)。
+**先看 `TaxBins-1.0.0.zip: OK`，再看最后一行路径是否以 `/TaxBins` 结尾。** 留在这个终端，接着做 A3。如果参考库要放到另一块硬盘，改走[指定磁盘安装](#disk-zh)。
 
 ### A3. 安装软件和参考库 {#db-zh}
 
@@ -113,7 +113,7 @@ bash setup.sh --study &&
 
 ```bash
 gh auth login &&
-gh repo clone fuyucheng514-tech/TaxBins -- --branch v1.0.1 --depth 1 &&
+gh repo clone fuyucheng514-tech/TaxBins -- --branch v1.0.0 --depth 1 &&
 cd TaxBins &&
 pwd
 ```
@@ -129,7 +129,7 @@ bash setup.sh --demo
 
 ### C. 在 Git 源码目录安装参考库 {#git-zh}
 
-打开 TaxBins 1.0.1 源码中有 `setup.sh` 的目录。还没有源码时，先执行 [B 的第一段命令](#demo-zip-zh)。在 GitHub CLI 中登录有仓库权限的账号后，运行以下命令，补齐依赖并核对参考库。
+打开 TaxBins 1.0.0 源码中有 `setup.sh` 的目录。还没有源码时，先执行 [B 的第一段命令](#demo-zip-zh)。在 GitHub CLI 中登录有仓库权限的账号后，运行以下命令，补齐依赖并核对参考库。
 
 ```bash
 python3 -I tools/fetch.py &&
@@ -320,18 +320,18 @@ bash setup.sh --demo &&
 | `Python 3.9+ required` | 让 `python3` 指向 3.9 或更高版本。 |
 | `glibc 2.38+ required` 或 `Cannot confirm x86-64-v3 support` | 请管理员确认节点支持 x86-64-v3，系统使用 glibc 2.38 或更高版本。 |
 | GitHub 显示 404 | 登录有私库读取权限的账号，或用收到的 ZIP 离线安装。 |
-| ZIP 校验失败 | 重新获取 `TaxBins-1.0.1.zip`，再做 A2。 |
+| ZIP 校验失败 | 重新获取 `TaxBins-1.0.0.zip`，再做 A2。 |
 | BAM 检查失败 | 核对组装版本、序列名、长度、顺序、坐标排序和索引。 |
 | contig 数量不足 | 每份组装至少要有 17 条长度达到 2,000 bp 的 contig。 |
 | 输出目录已存在 | 用 `-o` 换一个新目录名，例如 `bins2`。 |
 
 ### 继续中断的下载 {#resume-zh}
 
-如果 `TaxBins-1.0.1.pyz` 和 `SHA256SUMS.txt` 已经下载好，在原下载目录执行下面的命令。程序会核对已有分片，继续获取缺少的部分。
+如果 `TaxBins-1.0.0.pyz` 和 `SHA256SUMS.txt` 已经下载好，在原下载目录执行下面的命令。程序会核对已有分片，继续获取缺少的部分。
 
 ```bash
-grep -Fx '8be63cab7fdccaaf9f98c37621cc2a9bd6539a29275e67cf339be9c6e9f1a7bb  TaxBins-1.0.1.pyz' SHA256SUMS.txt | sha256sum -c - &&
-python3 -I TaxBins-1.0.1.pyz
+grep -Fx '28353ce4dec75d4ce9c2d74f854617d40043b5c726c34a4b24d1e60f3b991d49  TaxBins-1.0.0.pyz' SHA256SUMS.txt | sha256sum -c - &&
+python3 -I TaxBins-1.0.0.pyz
 ```
 
 看到 `Verified` 和 ZIP 路径后，继续 [A2 解压](#extract-zh)。

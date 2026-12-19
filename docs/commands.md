@@ -13,7 +13,7 @@ Open the installed `TaxBins/` directory. These commands print the version and li
 ./taxbins db --help
 ```
 
-The first line should read `TaxBins 1.0.1`. For help with binning alone, type `./taxbins bin --help`.
+The first line should read `TaxBins 1.0.0`. For help with binning alone, type `./taxbins bin --help`.
 
 ## Common flags
 
