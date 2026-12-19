@@ -1,6 +1,10 @@
 # Command reference
 
-Run from a TaxBins **v1.0.0-r3** installation. Examples use `./taxbins`. If the installation directory is on your PATH, you can use `taxbins` from any directory.
+Use this page to look up an option. To run a sample, choose [one sample](single-sample.md), [separate assemblies](multi-sample.md) or [one pooled assembly](co-assembly.md).
+
+## Show help in your terminal
+
+Open the installed `TaxBins/` directory. These commands print the version and list the commands for binning and database management. They do not need sample files.
 
 ```bash
 ./taxbins --version &&
@@ -8,6 +12,8 @@ Run from a TaxBins **v1.0.0-r3** installation. Examples use `./taxbins`. If the 
 ./taxbins bin --help &&
 ./taxbins db --help
 ```
+
+The first line should read `TaxBins 1.0.0-r3`. For help with binning alone, type `./taxbins bin --help`.
 
 ## Common flags
 
@@ -24,7 +30,7 @@ Run from a TaxBins **v1.0.0-r3** installation. Examples use `./taxbins`. If the 
 
 | Input | Option |
 |---|---|
-| One assembly and alignments | `-i contigs.fa -b reads.bam` |
+| One assembly and alignments | `-i S01.fa -b S01.bam` |
 | One assembly with several alignments | Use `--mode single` for the same sample or `--mode coassembly` for pooled libraries |
 | Independent assemblies with a common mapping reference | `--mode multi --samples samples.tsv` |
 | Existing JSON manifest | `--manifest samples.json`, with the matching `--mode` |
@@ -33,16 +39,19 @@ Use only one of `-i`, `--samples` and `--manifest`. Add `--db DIR` if you use a 
 
 ## Existing workflows
 
-A previous JSON manifest works with the current `bin` command. The `run` command keeps its human-readable completion message. The new `bin` command writes TSV to standard output. These examples use separate output directories.
+If you already have [`samples.json`](inputs.md#one-sample), use the current `bin` command from the folder containing `taxbins` and `samples.json`. It prints a tab-separated summary.
 
 ```bash
-./taxbins run --manifest samples.json --mode single --out previous --threads 4 &&
 ./taxbins bin --manifest samples.json --mode single -o current -t 4
 ```
 
-Use `db verify` to check the frozen index. `verify-index` remains available as an alias.
+Open `current/summary.tsv` for the same table. Older scripts can keep using `./taxbins run --manifest samples.json --mode single --out previous --threads 4`. That form prints a short completion message. `verify-index` is an alias for `db verify`.
+
+The sections below show the program's help text. To run a command, use the linked example for that section.
 
 ## taxbins bin
+
+[Bin your own sample](single-sample.md) and find the FASTA files in the output directory.
 
 ```text
 usage: taxbins bin [-h] (-i FASTA | --samples TSV | --manifest JSON) [-b BAM [BAM ...]]
@@ -96,6 +105,8 @@ Outputs relative to DIR
 
 ## taxbins validate
 
+[Check a sample or sample sheet](inputs.md) before running the model.
+
 ```text
 usage: taxbins validate [-h] (-i FASTA | --samples TSV | --manifest JSON)
                         [-b BAM [BAM ...]] [--sample ID]
@@ -126,6 +137,8 @@ Example: taxbins validate -i contigs.fa -b reads.bam
 
 ## taxbins demo
 
+[Run the example](quickstart.md) with the bundled files and check for three bins.
+
 ```text
 usage: taxbins demo [-h] [DIR]
 
@@ -139,6 +152,8 @@ optional arguments:
 ```
 
 ## taxbins db
+
+[Choose an index](databases.md) for your samples.
 
 ```text
 usage: taxbins db [-h] ACTION ...
@@ -162,6 +177,8 @@ Examples
 
 ## taxbins db install
 
+[Install the bundled index on another disk](databases.md#place-the-index-on-another-disk).
+
 ```text
 usage: taxbins db install [-h] [--db DIR]
 
@@ -174,6 +191,8 @@ optional arguments:
 
 ## taxbins db verify
 
+[Check the 45 installed GTDB R232 files](databases.md#restore-the-frozen-gtdb-r232-index).
+
 ```text
 usage: taxbins db verify [-h] [--db DIR]
 
@@ -185,6 +204,8 @@ optional arguments:
 ```
 
 ## taxbins db build
+
+[Build an index from your own reference FASTAs](databases.md#build-an-index-from-your-own-genomes).
 
 ```text
 usage: taxbins db build [-h] -i TSV -o DIR [-t N]
@@ -200,6 +221,8 @@ optional arguments:
 ```
 
 ## taxbins doctor
+
+[Check the installed CPU tools](troubleshooting.md#runtime-or-reference-missing) from the TaxBins directory.
 
 ```text
 usage: taxbins doctor [-h]

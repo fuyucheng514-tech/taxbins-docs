@@ -1,6 +1,40 @@
-# Outputs and verification
+# Find your results
 
-Start with `summary.tsv` in the directory named by `-o`. The [homepage example](index.md#bin-your-own-sample) uses `-o bins` and `--sample S01`. Without `--sample`, the single-sample label defaults to `sample`.
+The [single-sample example](single-sample.md) uses `-o bins` and `--sample S01`. Replace these names in the paths below if you used different ones.
+
+| What do you want to know? | Where to look |
+|---|---|
+| How many bins did I get? | The `bins` column in `bins/summary.tsv`. |
+| Where are the sequences? | One `.fa` file per nonempty bin in `bins/refined/S01/bins/`. |
+| Which bin contains a contig? | Find its ID in `bins/refined/S01/S01.membership.tsv`. |
+| Did the run finish? | Look for `"status": "complete"` and `"verified": true` for each assembly in `bins/receipt.json`. |
+
+The count includes all nonempty bins. To count high-quality bins, assess completeness and contamination separately.
+
+## Read the summary
+
+If the run is already complete, open the terminal in `TaxBins/` and print its summary.
+
+```bash
+cat bins/summary.tsv
+```
+
+Expect one row per assembly. The first three columns show the sample ID, retained contig count and bin count. The last two give the directory of FASTAs and the assignment file, both relative to `bins/`.
+
+### Optional quiet run
+
+If you have not run the sample yet, use `-q` to hide progress messages. Replace the input paths and choose a new output directory. This example shows the saved summary when the run finishes.
+
+```bash
+./taxbins bin -i S01.fa -b S01.bam --sample S01 -o bins -t 8 -q > /dev/null &&
+cat bins/summary.tsv
+```
+
+Look for the `S01` row. Stage details are in `bins/taxbins.log`.
+
+## Files from refinement
+
+The single-sample example creates the following files and directories.
 
 ```text
 bins/
@@ -16,36 +50,18 @@ bins/
     └── run.json
 ```
 
-| File | Use |
+| File | What you can find there |
 |---|---|
-| `summary.tsv` | One row per assembly with sample ID, retained contigs, bin count, FASTA directory and membership file. Paths start at the output root. |
-| `receipt.json` | Check for `"status": "complete"` and a verification flag for each assembly. The receipt records run settings and input hashes. Use `db verify` separately to check the frozen index. |
-| `inputs.json` | Normalized input manifest. Local absolute paths are recorded here and in some logs. Keep the run directory private. |
-| `taxbins.log` | Combined stage logs. On failure inspect the tail and the failed step in the receipt. |
-| `reference.json` | Local configuration created when `--db` is supplied. |
-| `initial/` | Input FASTAs used for refinement and intermediate assignments. |
-
-`bin` writes the summary to stdout and progress to stderr. Use `-q` to keep just the summary on screen. This example uses `bins/` throughout. Start with a new directory. If you already completed this example, skip to the verification step. `run` retains its earlier human-readable completion message.
-
-```bash
-./taxbins bin -i S01.fa -b S01.bam --sample S01 -o bins -t 8 -q &&
-cat bins/summary.tsv
-```
-
-Zero exit status indicates success. Invalid syntax usually exits 2. A failed input or runtime check exits nonzero. A failed run may leave partial outputs. Keep the log, correct the cause and choose a fresh directory.
-
-## Files from refinement
-
-| File within `<out>/refined/<name>/` | Contents |
-|---|---|
-| `<name>.membership.tsv` | Final contig identifier and assigned bin, one row per retained contig. |
-| `bins/*.fa` | Nucleotide sequences for each assigned bin in the standard workflow. |
-| `<name>.binning` | Assignments in the CAMI/AMBER binning format. |
-| `run.json` | Run settings, number of contigs, initial and final bin counts, export count and stage times. |
+| `inputs.json` | Sample names, input paths and coverage channel order. |
+| `taxbins.log` | Messages from each stage. [Find a failed step](troubleshooting.md#a-run-stopped-after-creating-outputs). |
+| `reference.json` | The local reference configuration when you specify `--db`. |
+| `initial/` | Intermediate assignments and the input sequences used for refinement. |
+| `refined/S01/S01.binning` | Contig assignments in CAMI/AMBER format. |
+| `refined/S01/run.json` | Settings, initial and final counts, exported bins and stage times. |
 
 ## Verify the exported sequences
 
-The `bin` workflow checks each FASTA against the final partition and the retained input sequences. To repeat the check on the single-sample run above, use the exact input FASTA prepared for refinement.
+TaxBins checks each exported FASTA during binning. To repeat this check from `TaxBins/`, use the FASTA that TaxBins prepared for refinement, the final membership table and the directory of exported bins.
 
 ```bash
 python3 tools/verify_bins.py --fasta bins/initial/inputs/S01/contigs.fa \
@@ -53,6 +69,6 @@ python3 tools/verify_bins.py --fasta bins/initial/inputs/S01/contigs.fa \
   --bins bins/refined/S01/bins --require-all
 ```
 
-`--require-all` checks that every retained contig is present in the membership table. Every nonempty assigned bin is exported. Run any completeness and contamination assessment separately.
+**Look for `Verified … assigned contigs in … bins`.** The two counts should match the `contigs` and `bins` columns in the sample's summary. `--require-all` checks that every retained contig has an assignment.
 
 [Resolve an error](troubleshooting.md) · [Command reference](commands.md)

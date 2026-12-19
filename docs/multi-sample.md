@@ -1,12 +1,16 @@
 # Multi-sample binning
 
-Use this workflow for **separate assemblies** when each library is mapped to the same combined reference. TaxBins uses coverage across libraries and returns one set of bins per assembly.
+Use this workflow for **separate assemblies**. Each library must be mapped to the same combined set of contigs. TaxBins uses coverage across libraries and returns one set of bins per assembly.
 
-Already mapped every library to the combined reference? [Start with the sample sheet](#write-the-sample-sheet-and-run). If each library was mapped only to its own assembly, [bin each sample separately](single-sample.md) or remap as described below.
+- Already mapped every library to the combined reference? [Start with the sample sheet](#write-the-sample-sheet-and-run).
+- Mapped each library only to its own assembly? [Bin each sample separately](single-sample.md) or start at step 1 to share coverage.
+- Assembled the reads together? Use [co-assembly](co-assembly.md).
 
-## Prepare a common mapping reference
+## 1. Make one FASTA for mapping {#prepare-a-common-mapping-reference}
 
-For the example below, the assemblies are `assemblies/siteA.fa` and `assemblies/siteB.fa`. Prefix every contig in the combined mapping FASTA with its owning sample and two underscores, such as `siteA__contig001`. Use plain FASTAs with unprefixed headers. Each file must contain nonempty sequences with unique IDs. The same ID can occur in different assemblies. The command checks both files before saving `combined.fa`. Existing files are preserved. Use a local filesystem with hard links.
+In `TaxBins/`, put the original assemblies in `assemblies/siteA.fa` and `assemblies/siteB.fa`. Use plain, uncompressed FASTAs with unique contig IDs within each file. An ID can occur in both samples.
+
+Replace `siteA siteB` in the loop with your file names without `.fa`. For example, for `assemblies/LB.fa` and `assemblies/JA.fa` use `LB JA`. The following block creates `combined.fa` on a disk that supports hard links. It leaves your original assemblies in place.
 
 ```bash
 (
@@ -32,23 +36,41 @@ For the example below, the assemblies are `assemblies/siteA.fa` and `assemblies/
 )
 ```
 
-Map the reads from each library separately against `combined.fa`. Coordinate-sort and index each resulting BAM. Use the original per-sample FASTAs in the sample sheet. TaxBins adds the same prefixes when it ingests them. All BAM headers must use the same reference dictionary, including contig order.
+**Check `combined.fa`.** A contig called `contig001` in both files now has two IDs, `siteA__contig001` and `siteB__contig001`. If you already have `combined.fa`, the command leaves it unchanged.
 
-## Write the sample sheet and run
+## 2. Map each library to the combined FASTA {#map-libraries}
 
-Use the same sample IDs as the prefixes in `combined.fa`. In this example, the `assemblies/` and `alignments/` directories are next to `samples.tsv`. The command creates a new tab-separated file with one row per sample. If `samples.tsv` already exists, inspect it and run only the last two commands once it is ready. Install the [reference index](databases.md) before binning.
+Use your read aligner to map each library to `combined.fa` separately. Sort each BAM by coordinate and create its BAI or CSI index. Use the same reference names, lengths and order in every BAM.
+
+| Library | FASTA for mapping | Sorted and indexed alignment |
+|---|---|---|
+| siteA | `combined.fa` | `alignments/siteA-to-combined.bam` |
+| siteB | `combined.fa` | `alignments/siteB-to-combined.bam` |
+
+## 3. Create the sample sheet {#write-the-sample-sheet-and-run}
+
+From `TaxBins/`, create `samples.tsv` using the **original FASTA for each sample** and its BAM from step 2. Use the sample IDs from step 1. If you already have the sheet, [go to step 4](#bin-cohort).
 
 ```bash
-(set -C; [[ ! -e samples.tsv && ! -L samples.tsv ]] && printf 'sample\tfasta\tbam\nsiteA\tassemblies/siteA.fa\talignments/siteA-to-combined.bam\nsiteB\tassemblies/siteB.fa\talignments/siteB-to-combined.bam\n' > samples.tsv) &&
+(set -C; [[ ! -e samples.tsv && ! -L samples.tsv ]] && printf 'sample\tfasta\tbam\nsiteA\tassemblies/siteA.fa\talignments/siteA-to-combined.bam\nsiteB\tassemblies/siteB.fa\talignments/siteB-to-combined.bam\n' > samples.tsv)
+```
+
+Open `samples.tsv`. You should see a header and two sample rows. Check that the paths start from the folder containing `samples.tsv`. Add one row per additional sample using tabs.
+
+## 4. Check the sheet and run {#bin-cohort}
+
+With the [reference index installed](install.md#complete-offline-zip), run these lines from `TaxBins/`. Each assembly needs at least 17 contigs of 2,000 bp or longer. The first command checks the input files and BAM headers. The second creates `cohort/`.
+
+```bash
 ./taxbins validate --check-bam --mode multi --samples samples.tsv &&
 ./taxbins bin --mode multi --samples samples.tsv -o cohort -t 8
 ```
 
-Check `cohort/summary.tsv` for two rows. The two FASTA sets are under `cohort/refined/siteA/bins/` and `cohort/refined/siteB/bins/`. Each assembly needs at least 17 retained contigs of 2,000 bp or longer.
+**Expect two sample rows** in `cohort/summary.tsv`. Look for one set of FASTAs in `cohort/refined/siteA/bins/` and another in `cohort/refined/siteB/bins/`.
 
-## Existing JSON workflows
+## If you already use JSON {#existing-json-workflows}
 
-Save the following as `cohort.json` for the same inputs.
+Instead of steps 3 and 4, save this as `cohort.json` in `TaxBins/`, with the paths from steps 1 and 2.
 
 ```json
 {
@@ -61,8 +83,12 @@ Save the following as `cohort.json` for the same inputs.
 }
 ```
 
+Run this command from the folder containing `cohort.json`.
+
 ```bash
 ./taxbins bin --mode multi --manifest cohort.json -o cohort-from-json -t 8
 ```
+
+The two sample rows are in `cohort-from-json/summary.tsv`.
 
 [Check a sample sheet](inputs.md) · [Read the outputs](outputs.md)

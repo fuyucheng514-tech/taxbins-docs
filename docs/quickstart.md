@@ -1,10 +1,12 @@
-# Run the bundled example
+# Run the example
 
-[Installation](install.md) · [中文教程](zh.md) · [Use your own samples](index.md#choose-a-workflow)
+Run the built-in example to recover **three bins from 36 synthetic contigs**. You can do this offline without supplying a FASTA, BAM or full GTDB index.
 
-Everything in this example runs locally with the **demo** or **complete** archive. Start in a fresh `TaxBins/` directory. For a clone, [fetch the demo assets](install.md#git-checkout) first. The output names below must be unused. Use the same shell for the steps.
+[Get the demo ZIP](install.md#demo-zip) · [中文示例](zh.md#demo-zh) · [Skip to my own sample](single-sample.md)
 
-## 1. Make the example
+## 1. Run the demo {#1-make-the-example}
+
+Open `demo-r3/TaxBins/` or `complete-r3/TaxBins/`. Copy the whole block. It sets up the CPU tools, prints the software version and creates the example in a new folder called `tutorial/`.
 
 ```bash
 bash setup.sh --demo &&
@@ -12,9 +14,11 @@ bash setup.sh --demo &&
 ./taxbins demo tutorial
 ```
 
-The demo creates an artificial assembly, an indexed BAM and a three-genome index. TaxBins assigns contigs to bins, refines those assignments and checks the exported sequences against the final table. You should see 36 assigned contigs and 3 bins.
+Look for **`Example passed. FASTAs: refined/demo/bins/`**. Look in `tutorial/refined/demo/bins/` for the three FASTA files. You can finish here. Steps 2 and 3 show how the same example works with the command you will use for your own data.
 
-## 2. Run the file-based command on those inputs
+## 2. Run the same files with `taxbins bin` {#2-run-the-file-based-command-on-those-inputs}
+
+Stay in `TaxBins/`. Step 1 created the assembly (`-i`), mapped reads (`-b`) and small example index (`--db`). The first command checks the inputs. The second writes the bins to a new folder, `result/`.
 
 ```bash
 ./taxbins validate --check-bam -i tutorial/input/assembly.fa -b tutorial/input/reads.bam &&
@@ -22,15 +26,11 @@ The demo creates an artificial assembly, an indexed BAM and a three-genome index
   --sample demo --db tutorial/demo-index -o result -t 4
 ```
 
-`--sample demo` chooses the output label. `--db` points at this example's small reference. The screen shows progress and a tab-separated result. The same result is saved to `result/summary.tsv`.
+Open `result/summary.tsv`. The row for `demo` should show **36 contigs and 3 bins**. Paths in this table start inside `result/`.
 
-| Sample | Contigs | Bins | Bin directory | Membership |
-|---|---:|---:|---|---|
-| demo | 36 | 3 | `refined/demo/bins` | `refined/demo/demo.membership.tsv` |
+## 3. Compare the two runs {#3-verify-the-result}
 
-## 3. Verify the result
-
-If the comparison fails, stop and inspect both assignments. The summary and directory listing run only after a match.
+From `TaxBins/`, compare the assignments for all 36 contigs, print the summary and list the exported files.
 
 ```bash
 cmp tutorial/refined/demo/demo.membership.tsv result/refined/demo/demo.membership.tsv &&
@@ -38,21 +38,17 @@ cat result/summary.tsv &&
 ls result/refined/demo/bins/
 ```
 
-A silent `cmp` with exit code 0 means both routes produced identical assignments. Paths in the summary start at `result/`. The completed run has `"status": "complete"` in `result/receipt.json`. The bin count measures software output only.
+**If the tables match**, `cmp` stays silent and you see the summary and three FASTA filenames. If it reports a difference, check that both runs used the files from the same `tutorial/` directory.
 
-## 4. Move to your own assembly
+## 4. Switch to your sample {#4-move-to-your-own-assembly}
 
-Keep the software installation. Replace the artificial inputs and the demo index before running your own sample.
-
-1. **Reference.** With the [GTDB R232 index installed](databases.md#restore-the-frozen-gtdb-r232-index) in its default location, omit `--db` to use it. With the demo ZIP, [install the full reference](install.md#complete-offline-zip) or [build a custom index](databases.md#build-an-index-from-your-own-genomes) and pass its directory with `--db`.
-2. **Assembly and alignments.** Replace `S01.fa` and `S01.bam` with your assembly and the coordinate-sorted BAM mapped to it. Keep the BAM index next to the BAM.
-3. **Output.** Replace `S01` with your sample ID. Choose a new output directory for `-o`.
+With the [full GTDB R232 index](install.md#complete-offline-zip) installed, open `complete-r3/TaxBins/`. Replace `S01.fa` and `S01.bam` with your assembly and the sorted, indexed BAM mapped to it. Replace `S01` with your sample ID. TaxBins finds the installed index automatically.
 
 ```bash
 ./taxbins bin -i S01.fa -b S01.bam \
   --sample S01 -o bins -t 8
 ```
 
-Open `bins/summary.tsv`. The number of bins depends on your data. The three-bin expectation applies only to the bundled example.
+Open `bins/summary.tsv` for your bin count and `bins/refined/S01/bins/` for the sequences. For a [custom index](databases.md#build-an-index-from-your-own-genomes), add `--db reference-index` to the command.
 
-[Choose a workflow](index.md#choose-a-workflow) · [Check the output](outputs.md)
+[Choose a workflow](index.md#choose-a-workflow) · [Read the results](outputs.md)

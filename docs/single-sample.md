@@ -1,12 +1,20 @@
 # Single-sample binning
 
-Use this workflow when all reads come from one sample, including a sample sequenced with both short and long reads. Run the examples from `TaxBins/` after installing the [reference index](databases.md).
+Use this page for one sample. Choose [one BAM](#check-the-inputs-and-run) or [short and long reads together](#multiple-channels-from-one-sample). Both give you one set of bins.
 
-## Check the inputs and run
+Open `TaxBins/` after [installing the reference index](install.md#complete-offline-zip). For a [custom index](databases.md#build-an-index-from-your-own-genomes), add `--db /path/to/index` to `./taxbins bin`.
 
-For sample `S01`, the assembly is `S01.fa`. Map the reads to that assembly, sort the alignments by coordinate and index the BAM. Keep `S01.bam.bai` or `S01.bam.csi` next to `S01.bam`.
+## 1. Check the inputs and run {#check-the-inputs-and-run}
 
-Replace the two input paths in **both** commands. The second runs only if the first succeeds. Choose an unused output directory for `-o`.
+For sample `S01`, prepare these three files.
+
+| File | What it contains |
+|---|---|
+| `S01.fa` | The assembly. At least 17 contigs must be 2,000 bp or longer. |
+| `S01.bam` | Reads aligned to `S01.fa` and sorted by coordinate. |
+| `S01.bam.bai` or `S01.bam.csi` | The BAM index. Keep it beside the BAM. TaxBins finds it automatically. |
+
+Replace the sample name and paths in **both lines**. The first command checks your inputs. If they pass, the second creates `bins/` and runs binning with eight CPU threads. If you ran the [homepage command](index.md#bin-your-own-sample) already, [open its results](outputs.md) or change `-o bins` to `-o bins2`.
 
 ```bash
 ./taxbins validate --check-bam -i S01.fa -b S01.bam --sample S01 &&
@@ -14,29 +22,26 @@ Replace the two input paths in **both** commands. The second runs only if the fi
   --sample S01 -o bins -t 8
 ```
 
-If you already ran the [homepage example](index.md#bin-your-own-sample), [inspect its results](outputs.md) or choose a new output directory. For a custom index, add `--db /path/to/index` to `bin`.
+**Look for a row labelled `S01`** in `bins/summary.tsv`. The `bins` column gives the number of bins. Open `bins/refined/S01/bins/` for the sequences.
 
-## Multiple channels from one sample
+## Alternative for a hybrid assembly {#multiple-channels-from-one-sample}
 
-For a hybrid assembly, map the short reads and long reads separately to the **same hybrid FASTA**. Keep one sorted, indexed BAM per technology. Use `--mode single` with both BAMs.
+Map short and long reads separately to **the same hybrid assembly**. Sort and index both BAMs. In `TaxBins/`, replace `S01.hybrid.fa` and the two BAM paths. Use `--mode single` because both libraries come from one sample.
 
 ```bash
 ./taxbins bin --mode single --sample S01 -i S01.hybrid.fa \
   -b S01.short.bam S01.long.bam -o hybrid -t 8
 ```
 
+Open `hybrid/summary.tsv`. Both BAMs contribute to one set of bins in `hybrid/refined/S01/bins/`.
+
 ## Read the output
 
-| Run | Summary | Bin FASTAs |
-|---|---|---|
-| One BAM | `bins/summary.tsv` | `bins/refined/S01/bins/` |
-| Two technologies | `hybrid/summary.tsv` | `hybrid/refined/S01/bins/` |
+To look up a contig, open `bins/refined/S01/S01.membership.tsv` for the first example or `hybrid/refined/S01/S01.membership.tsv` for the hybrid run. Each row links one retained contig to its bin. [Read the other output files](outputs.md)
 
-The assignment table for the first run is `bins/refined/S01/S01.membership.tsv`. Each row links one retained contig to its bin. [Verify exported sequences](outputs.md#verify-the-exported-sequences)
+## If you already use JSON {#existing-json-workflows}
 
-## Existing JSON workflows
-
-In this separate example for `siteA`, file paths are relative to `samples.json`. Save the following manifest in the project directory.
+You can use a file to supply the paths instead of typing them on the command line. For this separate example, save the following as `samples.json` in `TaxBins/`. Replace `siteA` and the two paths. Paths start at the folder holding the JSON file.
 
 ```json
 {
@@ -47,6 +52,10 @@ In this separate example for `siteA`, file paths are relative to `samples.json`.
 }
 ```
 
+Run this command in the same folder.
+
 ```bash
 ./taxbins bin --manifest samples.json --mode single -o siteA-results -t 8
 ```
+
+Find the sequences in `siteA-results/refined/siteA/bins/`.

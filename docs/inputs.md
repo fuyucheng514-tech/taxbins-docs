@@ -1,46 +1,69 @@
-# Input files and sample sheets
+# Prepare your input files
 
-[Commands by assembly design](index.md#choose-a-workflow) · [Worked example](quickstart.md)
+Start with one **FASTA** per assembly, a coordinate-sorted **BAM** per library and a **BAI or CSI** index beside each BAM. You can pass these files directly or list them in a sample sheet.
 
-Provide an assembled nucleotide FASTA and coordinate-sorted BAM alignments. Keep a BAI or CSI beside every BAM. Input FASTAs may be gzip-compressed with a `.gz` suffix. The first word of each FASTA header is the contig ID. Within one assembly the part after the last `__` must also be unique. Each BAM must use the correct reference names and lengths. All channels must share the same reference dictionary and order.
-
-Direct paths passed to `-i` and `-b` start at the working directory. Entries in a TSV or JSON file start at the directory containing that file. Absolute paths work with all three interfaces. Use explicit BAM names in the intended order.
+| If you have | Use | Example |
+|---|---|---|
+| One assembly, one BAM | File paths | [One sample](single-sample.md#check-the-inputs-and-run) |
+| One assembly, two sequencing technologies | File paths with `--mode single` | [Hybrid data](single-sample.md#multiple-channels-from-one-sample) |
+| Independent assemblies with shared coverage | One row per sample | [Create `samples.tsv`](#multiple-assemblies) |
+| One pooled assembly | One BAM per library | [Use file paths](co-assembly.md) or [create `pool.tsv`](#named-channels-in-one-assembly) |
 
 ## Contig requirements
 
-Each assembly needs at least 17 contigs of 2,000 bp or longer for the 16-neighbour calculation. The final export includes every nonempty assigned bin, with no minimum total bin length. Run genome quality assessment separately.
+Use a nucleotide FASTA, plain or compressed with a `.gz` suffix. Each assembly needs at least 17 contigs of 2,000 bp or longer to find 16 neighbours per contig. TaxBins exports every nonempty bin regardless of total bin length.
+
+The first word after `>` is the contig ID. Within one assembly, give each contig a distinct ending after the last `__`. For example, `left__42` and `right__42` both end in `42`.
 
 ## One assembly
 
-Use `./taxbins bin -i contigs.fa -b reads.bam -o bins`. Add `--sample siteA` to label the output. For a pooled assembly add `--mode coassembly` and supply one BAM per library. For multiple channels of one sample select `--mode single`. To name channels explicitly, use the four-column form below.
+For `S01.fa`, use a BAM mapped to that same FASTA. For example, place `S01.bam.bai` next to `S01.bam`. From `TaxBins/`, replace both paths and check the files before running the model.
+
+```bash
+./taxbins validate --check-bam -i S01.fa -b S01.bam --sample S01
+```
+
+**Look for** `File, BAM quickcheck and reference dictionary checks passed.` The check reads the BAM header, reference names and lengths, sort declaration and end markers. It does not compare the reference bases. [Run the sample](single-sample.md)
 
 ## Multiple assemblies
 
-Use a fresh file name for each sheet. The examples refuse to overwrite existing files.
-
-Use the following command to write `samples.tsv` with tab separators. Replace the example paths with your file names. Each sample has one assembly. The FASTAs belong to individual samples, while each BAM uses the **combined** mapping reference. Prefix contigs before mapping, for example `siteA__ctg1` and `siteB__ctg1`.
+This example uses two original FASTAs and two BAMs mapped to [one combined reference](multi-sample.md#prepare-a-common-mapping-reference). In `TaxBins/`, replace the example names and paths, then create a tab-separated sheet. If you already have `samples.tsv`, go straight to the check below.
 
 ```bash
-(set -C; [[ ! -e samples.tsv && ! -L samples.tsv ]] && printf 'sample\tfasta\tbam\nsiteA\tsiteA.fa\tA.bam\nsiteB\tsiteB.fa\tB.bam\n' > samples.tsv)
+(set -C; [[ ! -e samples.tsv && ! -L samples.tsv ]] && printf 'sample\tfasta\tbam\nsiteA\tassemblies/siteA.fa\talignments/siteA-to-combined.bam\nsiteB\tassemblies/siteB.fa\talignments/siteB-to-combined.bam\n' > samples.tsv)
 ```
 
-Use `./taxbins validate --mode multi --samples samples.tsv --check-bam`. The optional Linux check reads BAM headers with the bundled samtools, checks declared coordinate order, compares ordered reference dictionaries and tests end markers. It checks eligible contig names and lengths. It does not verify nucleotide identity or rebuild indexes. Use the same FASTA that was used for mapping.
+Open `samples.tsv`. You should see three columns, `sample`, `fasta` and `bam`, and a row for each sample. Check the table and alignments from the same directory.
+
+```bash
+./taxbins validate --mode multi --samples samples.tsv --check-bam
+```
+
+When you see `checks passed.`, [run the multi-sample command](multi-sample.md#bin-cohort).
 
 ## Named channels in one assembly
 
-One row describes one BAM. Repeat the sample ID with the same FASTA path and a distinct channel for each additional library. Without a `channel` column the channel name is `SR`. Use `--mode coassembly --samples pool.tsv` with the following sheet.
+A channel is one library's coverage along the assembly. To give each library a name, add a fourth column, `channel`. Repeat the same sample and FASTA on each row. In `TaxBins/`, create `pool.tsv` for two libraries mapped to `pooled.fa`.
 
 ```bash
 (set -C; [[ ! -e pool.tsv && ! -L pool.tsv ]] && printf 'sample\tfasta\tbam\tchannel\npool\tpooled.fa\tA.bam\tsiteA\npool\tpooled.fa\tB.bam\tsiteB\n' > pool.tsv)
 ```
 
-In TSV and JSON, the first appearance of each sample sets its order. Within a sample, the row or key order sets its channel order. Use UTF-8 text. Specify only one of `-i`, `--samples` and `--manifest`. Use `-b` and `--sample` only with `-i`.
+The two rows have the same sample name, `pool`, and different channels, `siteA` and `siteB`. [Run this sheet in co-assembly mode](co-assembly.md#name-each-library).
+
+## File paths and names
+
+- For `-i` and `-b`, paths start in the directory where you run the command. For TSV or JSON, paths start in the folder holding the file. Absolute paths work in either case.
+- Use UTF-8 for input tables. Start sample and channel names with a letter or digit. Use up to 120 characters from `A–Z`, `a–z`, `0–9`, `_`, `.` and `-`. Avoid a final underscore or two consecutive underscores. The default TSV channel is `SR`.
+- List the BAMs in the order you want their coverage used. They must share the reference names, lengths and order. Check the resulting order in `inputs.json`.
 
 ## JSON for existing workflows
 
-**Coverage channel order.** The order of samples and of keys within each JSON `bams` object determines channel order in v1.0.0-r3. Some JSON tools sort keys on export. Keep the original manifest or use TSV rows to specify the order explicitly. Check `inputs.json` in the run directory before comparing analyses. The receipt records hashes and may display keys in a different order.
+If your workflow uses JSON, supply `--manifest` instead of `--samples`. In v1.0.0-r3, sample order and the order of keys in each `bams` object set the coverage order. Keep key sorting turned off when saving. For the examples below, put each JSON file in `TaxBins/` alongside `assemblies/` and `alignments/`.
 
-Save a file such as `samples.json` next to the FASTA and BAM, or supply absolute paths. Use unique contig identifiers. Sample and channel names must match `[A-Za-z0-9][A-Za-z0-9_.-]{0,119}`, with no trailing underscore and no double underscores. In a combined reference, `siteA__contig001` identifies `contig001` from sample `siteA`.
+### One sample
+
+Save as `samples.json`. Replace `siteA` and the two file paths.
 
 ```json
 {
@@ -54,13 +77,11 @@ Save a file such as `samples.json` next to the FASTA and BAM, or supply absolute
 }
 ```
 
-For a hybrid assembly, short- and long-read alignments can occupy separate channels, for example `"bams": {"SR": "siteA.sr.bam", "LR": "siteA.lr.bam"}`. Use a BAI or CSI index beside each coordinate-sorted BAM. Validation checks the manifest, FASTAs and file availability. Execution reads the actual alignments. The BAM headers must identify the FASTA contigs and their exact lengths.
+[Run `samples.json`](single-sample.md#existing-json-workflows). For a hybrid assembly, list both alignments in `bams`, for example `{"SR": "siteA.sr.bam", "LR": "siteA.lr.bam"}`.
 
 ### Coverage across samples
 
-For independent assemblies with shared coverage, prefix contigs by owner before constructing the common mapping reference, for example `siteA__contig001` and `siteB__contig001`. Align each library to that same combined reference. All BAM headers must have the same reference names, lengths and order. Give each sample its own entry under `samples` with its owner FASTA and corresponding BAM channels.
-
-Save this two-assembly manifest as `cohort.json`. Each BAM contains alignments from one library to the combined reference.
+Save as `cohort.json`. Use each sample's original assembly and the BAM mapped to `combined.fa`.
 
 ```json
 {
@@ -73,9 +94,11 @@ Save this two-assembly manifest as `cohort.json`. Each BAM contains alignments f
 }
 ```
 
+[Run `cohort.json`](multi-sample.md#existing-json-workflows) to get separate bins for each sample.
+
 ### One pooled assembly
 
-For a pooled co-assembly, use one entry for the pooled FASTA and a distinct channel for each contributing library. All channels must align to that pooled assembly. Save the following as `pooled.json` and use `--mode coassembly` in the unified workflow to retain coverage across libraries. [Choose a binning mode](index.md#choose-a-workflow)
+Save as `pooled.json`. Give each library a channel under the same assembly.
 
 ```json
 {
@@ -86,3 +109,5 @@ For a pooled co-assembly, use one entry for the pooled FASTA and a distinct chan
   ]
 }
 ```
+
+[Run `pooled.json`](co-assembly.md#existing-json-workflows) to get one set of bins.
